@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eventify — Blog</title>
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background-color: #fbfaf8;
+            color: #1e1e2f;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 32px;
+        }
+
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #3b2b7c, #b94e97);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            cursor: pointer;
+        }
+
+        .logo i {
+            color: #b94e97;
+            font-size: 30px;
+            margin-right: 6px;
+           
+           }
+
+        .nav-links {
+            display: flex;
+            gap: 36px;
+            font-weight: 500;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #2d2a44;
+            transition: color 0.2s;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: #b94e97;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid #3b2b7c;
+            color: #3b2b7c;
+            padding: 10px 22px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-outline:hover {
+            background: #3b2b7c;
+            color: white;
+        }
+
+        .btn-primary {
+            background: #3b2b7c;
+            border: none;
+            color: white;
+            padding: 10px 26px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 8px 16px -6px rgba(59, 43, 124, 0.25);
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary:hover {
+            background: #2a1e5c;
+            transform: translateY(-2px);
+        }
+
+        .user-profile-mini {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #f0eafc;
+            padding: 8px 18px 8px 12px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .user-profile-mini:hover {
+            background: #e5d9fc;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #3b2b7c, #b94e97);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: #2d2a44;
+            max-width: 120px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .logout-btn {
+            background: none;
+            border: 1px solid #d1c4e9;
+            color: #5f5791;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .logout-btn:hover {
+            background: #f0eafc;
+            border-color: #b94e97;
+            color: #b94e97;
+        }
+
+        /* Blog Header */
+        .blog-header {
+            margin: 40px 0 30px;
+            text-align: center;
+        }
+
+        .blog-header h1 {
+            font-size: 48px;
+            font-weight: 800;
+            background: linear-gradient(145deg, #2d2650, #aa4690);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 15px;
+        }
+
+        .blog-header p {
+            font-size: 18px;
+            color: #5f5791;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Featured Post */
+        .featured-post {
+            background: linear-gradient(145deg, #ddd1fc, #fcc9df);
+            border-radius: 50px;
+            padding: 50px;
+            margin: 40px 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+            align-items: center;
+        }
+
+        .featured-content {
+            flex: 1;
+        }
+
+        .featured-badge {
+            display: inline-block;
+            background: #b94e97;
+            color: white;
+            padding: 6px 18px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .featured-content h2 {
+            font-size: 36px;
+            color: #1e1837;
+            margin-bottom: 20px;
+        }
+
+        .featured-meta {
+            display: flex;
+            gap: 20px;
+            color: #4a426b;
+            font-size: 14px;
+            margin: 20px 0;
+        }
+
+        .featured-meta i {
+            color: #b94e97;
+            margin-right: 5px;
+        }
+
+        .featured-content p {
+            font-size: 18px;
+            color: #2d2750;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .read-more-btn {
+            background: #3b2b7c;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .read-more-btn:hover {
+            background: #2a1e5c;
+            transform: translateY(-2px);
+        }
+
+        .featured-image {
+            flex: 1;
+            text-align: center;
+            font-size: 120px;
+        }
+
+        /* Category Filter */
+        .blog-categories {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 40px 0 30px;
+            justify-content: center;
+        }
+
+        .blog-cat {
+            padding: 10px 24px;
+            border-radius: 40px;
+            background: white;
+            border: 2px solid #ede7f5;
+            font-weight: 500;
+            color: #5f5791;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .blog-cat:hover,
+        .blog-cat.active {
+            background: linear-gradient(135deg, #3b2b7c, #b94e97);
+            color: white;
+            border-color: transparent;
+        }
+
+        /* Blog Grid */
+        .blog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+        }
+
+        .blog-card {
+            background: white;
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: 0 15px 30px -10px rgba(84, 67, 121, 0.15);
+            transition: 0.3s;
+            cursor: pointer;
+            border: 1px solid #f0e9fc;
+        }
+
+        .blog-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px -12px #8a78b3;
+        }
+
+        .blog-image {
+            height: 220px;
+            background: linear-gradient(145deg, #ddd1fc, #fcc9df);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 64px;
+            color: white;
+        }
+
+        .blog-category-tag {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255,255,255,0.95);
+            padding: 6px 15px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #3b2b7c;
+        }
+
+        .blog-content {
+            padding: 25px;
+        }
+
+        .blog-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #2d2650;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .blog-excerpt {
+            color: #5f5791;
+            font-size: 15px;
+            line-height: 1.6;
+            margin: 15px 0;
+        }
+
+        .blog-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 2px solid #f0e9fc;
+            color: #8f87b0;
+            font-size: 13px;
+        }
+
+        .blog-meta i {
+            color: #b94e97;
+            margin-right: 5px;
+        }
+
+        /* Newsletter Section */
+        .newsletter-section {
+            background: linear-gradient(125deg, #332557, #6d3b6b);
+            border-radius: 60px;
+            padding: 60px 50px;
+            margin: 60px 0;
+            text-align: center;
+            color: white;
+        }
+
+        .newsletter-section h2 {
+            font-size: 36px;
+            margin-bottom: 15px;
+        }
+
+        .newsletter-section p {
+            font-size: 18px;
+            opacity: 0.9;
+            margin-bottom: 30px;
+        }
+
+        .newsletter-form {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .newsletter-form input {
+            flex: 2;
+            padding: 18px 25px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            outline: none;
+            min-width: 250px;
+        }
+
+        .newsletter-form button {
+            background: white;
+            border: none;
+            color: #332557;
+            padding: 18px 35px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .newsletter-form button:hover {
+            transform: scale(1.02);
+            background: #fae3f0;
+        }
+
+        /* Footer */
+        .footer {
+            padding: 40px 0 30px;
+            border-top: 2px solid #ede7f5;
+            margin-top: 40px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            color: #4f4877;
+        }
+
+        .footer-brand {
+            max-width: 250px;
+        }
+
+        .footer-brand .logo {
+            font-size: 30px;
+            margin-bottom: 16px;
+        }
+
+        .footer-brand p {
+            margin: 14px 0 20px;
+            color: #5f5791;
+        }
+
+        .social i {
+            font-size: 24px;
+            margin-right: 20px;
+            color: #6c5f9e;
+            transition: color 0.2s;
+            cursor: pointer;
+        }
+
+        .social i:hover {
+            color: #b94e97;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 70px;
+            flex-wrap: wrap;
+        }
+
+        .footer-col p {
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #2a2442;
+        }
+
+        .footer-col a {
+            display: block;
+            color: #5f5791;
+            text-decoration: none;
+            margin-bottom: 10px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .footer-col a:hover {
+            color: #b94e97;
+        }
+
+        hr {
+            border: 1px solid #f0e9fc;
+            margin: 30px 0 20px;
+        }
+
+        .copyright {
+            text-align: center;
+            color: #877ea8;
+            font-size: 14px;
+        }
+
+        /* Modal for full article */
+        .article-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .article-modal.active {
+            display: flex;
+        }
+
+        .article-content {
+            background: white;
+            border-radius: 40px;
+            padding: 40px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            font-size: 28px;
+            cursor: pointer;
+            color: #71699b;
+            transition: 0.2s;
+        }
+
+        .close-modal:hover {
+            color: #b94e97;
+        }
+
+        .article-content h1 {
+            font-size: 32px;
+            color: #2d2650;
+            margin-bottom: 15px;
+        }
+
+        .article-meta {
+            color: #8f87b0;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0e9fc;
+        }
+
+        .article-meta span {
+            margin-right: 20px;
+        }
+
+        .article-meta i {
+            color: #b94e97;
+            margin-right: 5px;
+        }
+
+        .article-body {
+            font-size: 17px;
+            line-height: 1.8;
+            color: #4a426b;
+        }
+
+        .article-body p {
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 800px) {
+            .navbar { flex-direction: column; gap: 20px; }
+            .featured-post { flex-direction: column; text-align: center; }
+            .featured-meta { justify-content: center; }
+            .blog-grid { grid-template-columns: 1fr; }
+            .footer { flex-direction: column; gap: 40px; }
+            .newsletter-form { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Navigation -->
+        <nav class="navbar">
+<div class="logo" onclick="window.location.href='homepage.html'">
+    <img src="logo_1.png" alt="Eventify Logo" style="height: 100px;">
+</i> 
+            </div>
+            <div class="nav-links">
+                <a onclick="window.location.href='homepage.html'">Home</a>
+                <a onclick="window.location.href='events.html'">Events</a>
+                <a onclick="window.location.href='blog.html'" class="active">Blog</a>
+                <a href="contact.html">Contact</a>
+            </div>
+            <div class="nav-buttons" id="navButtons">
+                <!-- Dynamic content based on login state -->
+            </div>
+        </nav>
+
+        <!-- Blog Header -->
+        <div class="blog-header">
+            <h1>Eventify Blog</h1>
+            <p>Stories, tips, and inspiration for experience seekers</p>
+        </div>
+
+        <!-- Featured Post -->
+        <div class="featured-post">
+            <div class="featured-content">
+                <span class="featured-badge">Featured Article</span>
+                <h2>10 Must-Attend Events in Manila This Year</h2>
+                <div class="featured-meta">
+                    <span><i class="fas fa-calendar"></i> March 15, 2025</span>
+                    <span><i class="fas fa-user"></i> By Maria Santos</span>
+                    <span><i class="fas fa-clock"></i> 8 min read</span>
+                </div>
+                <p>From the biggest music festivals to food conventions and art exhibits, discover the most exciting events happening in Metro Manila this year. Whether you're a foodie, music lover, or culture enthusiast, there's something for everyone!</p>
+                <button class="read-more-btn" onclick="openArticle(0)">Read Full Article →</button>
+            </div>
+            <div class="featured-image">
+                <i class="fas fa-calendar-alt"></i>
+            </div>
+        </div>
+
+        <!-- Category Filters -->
+        <div class="blog-categories">
+            <span class="blog-cat active" data-cat="all">All Posts</span>
+            <span class="blog-cat" data-cat="tips">Event Tips</span>
+            <span class="blog-cat" data-cat="food">Food & Drink</span>
+            <span class="blog-cat" data-cat="music">Music</span>
+            <span class="blog-cat" data-cat="lifestyle">Lifestyle</span>
+            <span class="blog-cat" data-cat="guides">Guides</span>
+        </div>
+
+        <!-- Blog Grid -->
+        <div class="blog-grid" id="blogGrid">
+            <!-- Blog posts will be populated here -->
+        </div>
+
+        <!-- Newsletter Section -->
+        <div class="newsletter-section">
+            <h2>Subscribe to Our Newsletter</h2>
+            <p>Get the latest event updates and exclusive offers straight to your inbox</p>
+            <form class="newsletter-form" onsubmit="subscribeNewsletter(event)">
+                <input type="email" placeholder="Enter your email address" required id="newsletterEmail">
+                <button type="submit">Subscribe</button>
+            </form>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-brand">
+                <div class="logo"><i class=""><img src="logo_1.png" alt="Eventify Logo" style="height: 100px;"></i></div>
+                <p>Your gateway to the best experiences. Book with confidence.</p>
+                <div class="social">
+                    <i class="fab fa-instagram"></i>
+                    <i class="fab fa-twitter"></i>
+                    <i class="fab fa-facebook-f"></i>
+                    <i class="fab fa-tiktok"></i>
+                </div>
+            </div>
+            <div class="footer-links">
+                <div class="footer-col">
+                    <p>Explore</p>
+                    <a onclick="window.location.href='events.html'">All Events</a>
+                </div>
+                <div class="footer-col">
+                    <p>Support</p>
+                <a href="contact.html">Contact</a>
+                </div>
+                <div class="footer-col">
+                    <p>Eventify</p>
+                    <a onclick="window.location.href='blog.html'">Blog</a>
+                </div>
+            </div>
+        </footer>
+        <hr>
+        <div class="copyright">
+            © 2025 Eventify — book experiences, not just tickets. All rights reserved.
+        </div>
+    </div>
+
+    <!-- Article Modal -->
+    <div class="article-modal" id="articleModal">
+        <div class="article-content">
+            <span class="close-modal" onclick="closeArticle()">&times;</span>
+            <div id="articleFullContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // Blog posts data
+        const blogPosts = [
+            {
+                id: 1,
+                title: "10 Must-Attend Events in Manila This Year",
+                category: "guides",
+                date: "March 15, 2025",
+                author: "Maria Santos",
+                readTime: "8 min read",
+                excerpt: "From the biggest music festivals to food conventions and art exhibits, discover the most exciting events happening in Metro Manila this year.",
+                content: `
+                    <p>Manila is buzzing with incredible events this year! Whether you're a local or visiting, here are 10 events you absolutely cannot miss:</p>
+                    
+                    <h3>1. OPM Summer Music Festival</h3>
+                    <p>Happening at MOA Arena, this festival brings together the biggest names in OPM including SB19, Ben&Ben, and Zack Tabudlo. Perfect for music lovers!</p>
+                    
+                    <h3>2. Tagaytay Food & Wine Festival</h3>
+                    <p>Enjoy stunning views of Taal Volcano while sampling the best local and international cuisine. A must for foodies!</p>
+                    
+                    <h3>3. Philippine Digital Summit</h3>
+                    <p>Connect with industry leaders and learn about the future of business and technology in the Philippines.</p>
+                    
+                    <h3>4. PBA Finals</h3>
+                    <p>Experience the thrill of Philippine basketball at Araneta Coliseum. Cheer for your favorite team!</p>
+                    
+                    <h3>5. Miss Saigon - The Musical</h3>
+                    <p>The award-winning Broadway musical returns to Manila. A timeless love story with world-class performances.</p>
+                    
+                    <p>And many more! Book your tickets early as seats sell out fast. Visit our events page to secure your spot today!</p>
+                `,
+                image: "🎉",
+                featured: true
+            },
+            {
+                id: 2,
+                title: "How to Choose the Perfect Seat for Your Next Concert",
+                category: "tips",
+                date: "March 10, 2025",
+                author: "Juan Dela Cruz",
+                readTime: "5 min read",
+                excerpt: "Not sure whether to go for VIP, Media, or Standard seats? Here's a guide to help you choose the best spot based on your budget and preferences.",
+                content: `
+                    <p>Choosing the right seat can make or break your concert experience. Here's a breakdown of the different seat categories:</p>
+                    
+                    <h3>VIP Seats (₱5,000+)</h3>
+                    <p>Best for fans who want the ultimate experience. You'll have the closest view of the stage, priority entry, and sometimes even exclusive merchandise.</p>
+                    
+                    <h3>Media Seats (₱3,500)</h3>
+                    <p>Great balance between price and view. These seats offer excellent sightlines and are perfect for those who want a premium experience without breaking the bank.</p>
+                    
+                    <h3>Standard Seats (₱2,500)</h3>
+                    <p>Budget-friendly option that still offers a great view. Perfect for casual fans who want to enjoy the atmosphere.</p>
+                    
+                    <p>Pro tip: Book early to secure the best seats! Popular events sell out within hours of release.</p>
+                `,
+                image: "🎫",
+                featured: false
+            },
+            {
+                id: 3,
+                title: "Best Food Spots Near MOA Arena",
+                category: "food",
+                date: "March 5, 2025",
+                author: "Ana Reyes",
+                readTime: "6 min read",
+                excerpt: "Going to a concert or event at MOA Arena? Here are the best places to eat before or after the show.",
+                content: `
+                    <p>MOA Arena is surrounded by amazing dining options. Here are our top picks:</p>
+                    
+                    <h3>1. The Food Court at SM MOA</h3>
+                    <p>Perfect for budget-friendly meals with plenty of variety. From Filipino classics to international cuisine.</p>
+                    
+                    <h3>2. Vikings Buffet</h3>
+                    <p>If you're looking for an all-you-can-eat feast, Vikings offers an incredible spread of Asian and Western dishes.</p>
+                    
+                    <h3>3. Conti's Bakeshop</h3>
+                    <p>Known for their famous mango bravo cake and delicious comfort food. Great for a quick bite before the show.</p>
+                    
+                    <h3>4. IKEA Restaurant</h3>
+                    <p>Located just across the arena, IKEA offers affordable Swedish meatballs and a great view of the bay.</p>
+                    
+                    <p>Pro tip: Arrive 2-3 hours early to avoid the rush and enjoy a relaxed meal before the event!</p>
+                `,
+                image: "🍽️",
+                featured: false
+            },
+            {
+                id: 4,
+                title: "OPM Rising Stars You Need to Watch in 2025",
+                category: "music",
+                date: "February 28, 2025",
+                author: "Mike Rivera",
+                readTime: "7 min read",
+                excerpt: "The OPM scene is thriving with new talent. Here are the rising stars you should definitely check out this year.",
+                content: `
+                    <p>Original Pilipino Music (OPM) is experiencing a renaissance. Here are some artists making waves:</p>
+                    
+                    <h3>1. Adie</h3>
+                    <p>Known for hits like "Paraluman" and "Mahika," Adie's soulful voice has captured hearts across the nation.</p>
+                    
+                    <h3>2. Zack Tabudlo</h3>
+                    <p>With multiple chart-topping hits, Zack is quickly becoming one of OPM's biggest stars.</p>
+                    
+                    <h3>3. Flow G</h3>
+                    <p>Rising hip-hop artist whose authentic storytelling resonates with the youth.</p>
+                    
+                    <h3>4. Cup of Joe</h3>
+                    <p>This indie band is gaining massive following with their relatable lyrics and catchy melodies.</p>
+                    
+                    <p>Catch them live at upcoming events! Check our events page for concert schedules.</p>
+                `,
+                image: "🎤",
+                featured: false
+            },
+            {
+                id: 5,
+                title: "How to Plan the Perfect Staycation in Tagaytay",
+                category: "lifestyle",
+                date: "February 20, 2025",
+                author: "Carla Lim",
+                readTime: "6 min read",
+                excerpt: "Planning a weekend getaway? Here's your ultimate guide to enjoying Tagaytay with a budget-friendly itinerary.",
+                content: `
+                    <p>Tagaytay is the perfect escape from the city. Here's how to plan the perfect staycation:</p>
+                    
+                    <h3>Morning: Breakfast with a View</h3>
+                    <p>Start your day at a cafe overlooking Taal Volcano. Many restaurants offer all-day breakfast with stunning views.</p>
+                    
+                    <h3>Afternoon: Visit the Farms</h3>
+                    <p>Explore the many farms and gardens in the area. Some offer fruit picking, flower gardens, and even horseback riding.</p>
+                    
+                    <h3>Evening: Food Tour</h3>
+                    <p>Tagaytay is famous for bulalo, tawilis, and other comfort food. Don't miss the chance to try local delicacies.</p>
+                    
+                    <h3>Accommodation Tips</h3>
+                    <p>Book accommodations at least 2 weeks in advance, especially during weekends and holidays. Consider staying in private condos for better value.</p>
+                `,
+                image: "🏞️",
+                featured: false
+            },
+            {
+                id: 6,
+                title: "Beginner's Guide to Event Planning",
+                category: "tips",
+                date: "February 15, 2025",
+                author: "Patricia Santos",
+                readTime: "10 min read",
+                excerpt: "Thinking of organizing your own event? Here's everything you need to know to get started, from budgeting to marketing.",
+                content: `
+                    <p>Planning an event can be overwhelming. Here's a step-by-step guide to help you succeed:</p>
+                    
+                    <h3>1. Define Your Purpose</h3>
+                    <p>What's the goal of your event? Whether it's a concert, workshop, or networking event, having clear objectives is crucial.</p>
+                    
+                    <h3>2. Set a Budget</h3>
+                    <p>Determine how much you can spend on venue, talent, marketing, and other expenses. Always have a contingency fund.</p>
+                    
+                    <h3>3. Choose the Right Venue</h3>
+                    <p>Consider location, capacity, and amenities. Popular venues like MOA Arena and SMX get booked months in advance!</p>
+                    
+                    <h3>4. Market Your Event</h3>
+                    <p>Use social media, partner with influencers, and list your event on platforms like Eventify to reach your target audience.</p>
+                    
+                    <h3>5. Day-of Execution</h3>
+                    <p>Have a detailed timeline, assign responsibilities, and always have a backup plan for unexpected issues.</p>
+                `,
+                image: "📋",
+                featured: false
+            }
+        ];
+
+        let currentCategory = 'all';
+
+        // Check login state
+        function checkLoginState() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+            const userName = localStorage.getItem('userName') || 'User';
+            const navButtons = document.getElementById('navButtons');
+            
+            if (isLoggedIn) {
+                navButtons.innerHTML = `
+                    <div class="user-profile-mini" onclick="window.location.href='profile.html'">
+                        <div class="user-avatar">${userName.charAt(0).toUpperCase()}</div>
+                        <span class="user-name">${userName}</span>
+                    </div>
+                    <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                `;
+            } else {
+                navButtons.innerHTML = `
+                    <a href="login_signup.html" class="btn-outline"><i class="fas fa-user" style="margin-right: 8px;"></i>Sign in</a>
+                    <a href="login_signup.html" class="btn-primary">List your event</a>
+                `;
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('userName');
+            localStorage.removeItem('userEmail');
+            window.location.href = 'homepage.html';
+        }
+
+        // Display blog posts
+        function displayBlogPosts() {
+            const grid = document.getElementById('blogGrid');
+            let filteredPosts = blogPosts;
+            
+            if (currentCategory !== 'all') {
+                filteredPosts = blogPosts.filter(post => post.category === currentCategory);
+            }
+            
+            grid.innerHTML = filteredPosts.map(post => `
+                <div class="blog-card" onclick="openArticle(${post.id - 1})">
+                    <div class="blog-image">
+                        ${post.image}
+                        <span class="blog-category-tag">${post.category.toUpperCase()}</span>
+                    </div>
+                    <div class="blog-content">
+                        <h3 class="blog-title">${post.title}</h3>
+                        <p class="blog-excerpt">${post.excerpt.substring(0, 100)}...</p>
+                        <div class="blog-meta">
+                            <span><i class="fas fa-calendar"></i> ${post.date}</span>
+                            <span><i class="fas fa-clock"></i> ${post.readTime}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Open full article
+        function openArticle(index) {
+            const post = blogPosts[index];
+            const modal = document.getElementById('articleModal');
+            const content = document.getElementById('articleFullContent');
+            
+            content.innerHTML = `
+                <h1>${post.title}</h1>
+                <div class="article-meta">
+                    <span><i class="fas fa-calendar"></i> ${post.date}</span>
+                    <span><i class="fas fa-user"></i> By ${post.author}</span>
+                    <span><i class="fas fa-clock"></i> ${post.readTime}</span>
+                    <span><i class="fas fa-tag"></i> ${post.category}</span>
+                </div>
+                <div class="article-body">
+                    ${post.content}
+                </div>
+            `;
+            
+            modal.classList.add('active');
+        }
+
+        // Close article modal
+        function closeArticle() {
+            document.getElementById('articleModal').classList.remove('active');
+        }
+
+        // Subscribe to newsletter
+        function subscribeNewsletter(event) {
+            event.preventDefault();
+            const email = document.getElementById('newsletterEmail').value;
+            alert(`Thanks for subscribing! We'll send updates to ${email}`);
+            document.getElementById('newsletterEmail').value = '';
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            checkLoginState();
+            displayBlogPosts();
+            
+            // Category filter clicks
+            document.querySelectorAll('.blog-cat').forEach(cat => {
+                cat.addEventListener('click', function() {
+                    document.querySelectorAll('.blog-cat').forEach(c => c.classList.remove('active'));
+                    this.classList.add('active');
+                    currentCategory = this.dataset.cat;
+                    displayBlogPosts();
+                });
+            });
+        });
+    </script>
+</body>
+</html>

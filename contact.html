@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eventify — Contact Us</title>
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background-color: #fbfaf8;
+            color: #1e1e2f;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 32px;
+        }
+
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #3b2b7c, #b94e97);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            cursor: pointer;
+        }
+
+        .logo i {
+            color: #b94e97;
+            font-size: 30px;
+            margin-right: 6px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 36px;
+            font-weight: 500;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #2d2a44;
+            transition: color 0.2s;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: #b94e97;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid #3b2b7c;
+            color: #3b2b7c;
+            padding: 10px 22px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-outline:hover {
+            background: #3b2b7c;
+            color: white;
+        }
+
+        .btn-primary {
+            background: #3b2b7c;
+            border: none;
+            color: white;
+            padding: 10px 26px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 8px 16px -6px rgba(59, 43, 124, 0.25);
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary:hover {
+            background: #2a1e5c;
+            transform: translateY(-2px);
+        }
+
+        .user-profile-mini {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #f0eafc;
+            padding: 8px 18px 8px 12px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .user-profile-mini:hover {
+            background: #e5d9fc;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #3b2b7c, #b94e97);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: #2d2a44;
+            max-width: 120px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .logout-btn {
+            background: none;
+            border: 1px solid #d1c4e9;
+            color: #5f5791;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .logout-btn:hover {
+            background: #f0eafc;
+            border-color: #b94e97;
+            color: #b94e97;
+        }
+
+        .page-header {
+            margin: 40px 0 30px;
+            text-align: center;
+        }
+
+        .page-header h1 {
+            font-size: 48px;
+            font-weight: 800;
+            background: linear-gradient(145deg, #2d2650, #aa4690);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 15px;
+        }
+
+        .page-header p {
+            font-size: 18px;
+            color: #5f5791;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Contact Grid */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin: 50px 0;
+        }
+
+        /* Department Cards */
+        .department-card {
+            background: white;
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: 0 15px 30px -10px rgba(84, 67, 121, 0.15);
+            border: 1px solid #f0e9fc;
+            transition: 0.3s;
+        }
+
+        .department-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 40px -12px #8a78b3;
+        }
+
+        .department-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(145deg, #ddd1fc, #fcc9df);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin-bottom: 20px;
+        }
+
+        .department-icon i {
+            color: #3b2b7c;
+        }
+
+        .department-card h3 {
+            font-size: 24px;
+            color: #2d2650;
+            margin-bottom: 15px;
+        }
+
+        .department-description {
+            color: #71699b;
+            font-size: 14px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0e9fc;
+        }
+
+        .contact-info {
+            margin: 15px 0;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 12px 0;
+            color: #4a426b;
+        }
+
+        .contact-item i {
+            width: 25px;
+            color: #b94e97;
+            font-size: 18px;
+        }
+
+        .contact-item a {
+            color: #4a426b;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .contact-item a:hover {
+            color: #b94e97;
+        }
+
+        .contact-label {
+            font-weight: 600;
+            color: #2d2650;
+            min-width: 80px;
+        }
+
+        .office-hours {
+            background: #f7f1fe;
+            border-radius: 15px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .office-hours p {
+            font-size: 13px;
+            color: #5f5791;
+            margin: 5px 0;
+        }
+
+        .office-hours i {
+            color: #b94e97;
+            margin-right: 8px;
+        }
+
+        /* Contact Form Section */
+        .contact-form-section {
+            background: white;
+            border-radius: 40px;
+            padding: 50px;
+            margin: 50px 0;
+            box-shadow: 0 15px 30px -10px rgba(84, 67, 121, 0.15);
+            border: 1px solid #f0e9fc;
+        }
+
+        .contact-form-section h2 {
+            font-size: 32px;
+            color: #2d2650;
+            margin-bottom: 10px;
+        }
+
+        .contact-form-section p {
+            color: #71699b;
+            margin-bottom: 30px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #2d2650;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ede7f5;
+            border-radius: 20px;
+            font-size: 16px;
+            outline: none;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #b94e97;
+            box-shadow: 0 0 0 4px #f8e8ff;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #3b2b7c, #b94e97);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.2s;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px #b94e97;
+        }
+
+        /* Map Section */
+        .map-section {
+            background: linear-gradient(145deg, #ddd1fc, #fcc9df);
+            border-radius: 40px;
+            padding: 40px;
+            margin: 50px 0;
+            text-align: center;
+        }
+
+        .map-section h3 {
+            font-size: 28px;
+            color: #1e1837;
+            margin-bottom: 20px;
+        }
+
+        .map-placeholder {
+            background: white;
+            border-radius: 30px;
+            padding: 60px;
+            margin-top: 20px;
+            border: 2px dashed #b94e97;
+        }
+
+        .map-placeholder i {
+            font-size: 64px;
+            color: #b94e97;
+            margin-bottom: 20px;
+        }
+
+        .map-placeholder p {
+            color: #5f5791;
+            font-size: 18px;
+        }
+
+        .address {
+            margin-top: 20px;
+            color: #2d2750;
+        }
+
+        .address i {
+            color: #b94e97;
+            margin-right: 10px;
+        }
+
+        /* Footer */
+        .footer {
+            padding: 40px 0 30px;
+            border-top: 2px solid #ede7f5;
+            margin-top: 40px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            color: #4f4877;
+        }
+
+        .footer-brand {
+            max-width: 250px;
+        }
+
+        .footer-brand .logo {
+            font-size: 30px;
+            margin-bottom: 16px;
+        }
+
+        .footer-brand p {
+            margin: 14px 0 20px;
+            color: #5f5791;
+        }
+
+        .social i {
+            font-size: 24px;
+            margin-right: 20px;
+            color: #6c5f9e;
+            cursor: pointer;
+        }
+
+        .social i:hover {
+            color: #b94e97;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 70px;
+            flex-wrap: wrap;
+        }
+
+        .footer-col p {
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #2a2442;
+        }
+
+        .footer-col a {
+            display: block;
+            color: #5f5791;
+            text-decoration: none;
+            margin-bottom: 10px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .footer-col a:hover {
+            color: #b94e97;
+        }
+
+        hr {
+            border: 1px solid #f0e9fc;
+            margin: 30px 0 20px;
+        }
+
+        .copyright {
+            text-align: center;
+            color: #877ea8;
+            font-size: 14px;
+        }
+
+        /* Success Message */
+        .success-message {
+            background: #4CAF50;
+            color: white;
+            padding: 15px;
+            border-radius: 50px;
+            text-align: center;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        @media (max-width: 800px) {
+            .navbar { flex-direction: column; gap: 20px; }
+            .contact-grid { grid-template-columns: 1fr; }
+            .form-row { flex-direction: column; }
+            .footer { flex-direction: column; gap: 40px; }
+            .map-placeholder { padding: 30px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="navbar">
+            <div class="logo" onclick="window.location.href='homepage.html'">    <img src="logo_1.png" alt="Eventify Logo" style="height: 100px;">
+            </div>
+            <div class="nav-links">
+                <a onclick="window.location.href='homepage.html'">Home</a>
+                <a onclick="window.location.href='events.html'">Events</a>
+                <a onclick="window.location.href='blog.html'">Blog</a>
+                <a onclick="window.location.href='contact.html'" class="active">Contact</a>
+            </div>
+            <div class="nav-buttons" id="navButtons"></div>
+        </nav>
+
+        <div class="page-header">
+            <h1>Contact Us</h1>
+            <p>We'd love to hear from you! Reach out to the right department for your needs</p>
+        </div>
+
+        <!-- Department Contacts Grid -->
+        <div class="contact-grid">
+            <!-- Customer Support -->
+            <div class="department-card">
+                <div class="department-icon">
+                    <i class="fas fa-headset"></i>
+                </div>
+                <h3>Customer Support</h3>
+                <div class="department-description">
+                    For booking assistance, ticket issues, refunds, and general inquiries
+                </div>
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <i class="fas fa-phone"></i>
+                        <span><strong>Hotline:</strong> (02) 8123 4567</span>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-mobile-alt"></i>
+                        <span><strong>Globe:</strong> 0917 123 4567</span>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-mobile-alt"></i>
+                        <span><strong>Smart:</strong> 0998 765 4321</span>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-envelope"></i>
+                        <a href="mailto:support@eventify.com">support@eventify.com</a>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fab fa-messenger"></i>
+                        <a href="#">m.me/eventifyph</a>
+                    </div>
+                </div>
+                <div class="office-hours">
+                    <p><i class="fas fa-clock"></i> Monday - Friday: 8:00 AM - 8:00 PM</p>
+                    <p><i class="fas fa-clock"></i> Saturday: 9:00 AM - 5:00 PM</p>
+                    <p><i class="fas fa-clock"></i> Sunday: Closed</p>
+                </div>
+            </div>
+
+            <!-- Events & Bookings Team -->
+            <div class="department-card">
+                <div class="department-icon">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <h3>Events & Bookings</h3>
+                <div class="department-description">
+                    For event organizers, venue bookings, and partnership opportunities
+                </div>
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <i class="fas fa-phone"></i>
+                        <span><strong>Hotline:</strong> (02) 8234 5678</span>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-envelope"></i>
+                        <a href="mailto:events@eventify.com">events@eventify.com</a>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fab fa-viber"></i>
+                        <a href="#">Viber: 0917 123 4568</a>
+                    </div>
+                </div>
+                <div class="office-hours">
+                    <p><i class="fas fa-clock"></i> Monday - Friday: 9:00 AM - 6:00 PM</p>
+                    <p><i class="fas fa-clock"></i> Saturday: 10:00 AM - 3:00 PM</p>
+                </div>
+            </div>
+
+            <!-- Partnerships & Sponsorships -->
+            <div class="department-card">
+                <div class="department-icon">
+                    <i class="fas fa-handshake"></i>
+                </div>
+                <h3>Partnerships & Sponsorships</h3>
+                <div class="department-description">
+                    For business collaborations, sponsorships, and corporate partnerships
+                </div>
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <i class="fas fa-phone"></i>
+                        <span><strong>Hotline:</strong> (02) 8345 6789</span>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-envelope"></i>
+                        <a href="mailto:partners@eventify.com">partners@eventify.com</a>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fab fa-linkedin"></i>
+                        <a href="#">linkedin.com/company/eventify</a>
+                    </div>
+                </div>
+                <div class="office-hours">
+                    <p><i class="fas fa-clock"></i> Monday - Friday: 9:00 AM - 5:00 PM</p>
+                    <p><i class="fas fa-clock"></i> By appointment only</p>
+                </div>
+            </div>
+
+            <!-- Technical Support -->
+            <div class="department-card">
+                <div class="department-icon">
+                    <i class="fas fa-laptop-code"></i>
+                </div>
+                <h3>Technical Support</h3>
+                <div class="department-description">
+                    For website issues, account problems, and technical concerns
+                </div>
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <i class="fas fa-phone"></i>
+                        <span><strong>Hotline:</strong> (02) 8456 7890</span>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-envelope"></i>
+                        <a href="mailto:tech@eventify.com">tech@eventify.com</a>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fab fa-whatsapp"></i>
+                        <a href="#">WhatsApp: 0998 765 4322</a>
+                    </div>
+                </div>
+                <div class="office-hours">
+                    <p><i class="fas fa-clock"></i> Monday - Friday: 8:00 AM - 8:00 PM</p>
+                    <p><i class="fas fa-clock"></i> Saturday: 9:00 AM - 5:00 PM</p>
+                </div>
+            </div>
+
+            <!-- Marketing & PR -->
+            <div class="department-card">
+                <div class="department-icon">
+                    <i class="fas fa-bullhorn"></i>
+                </div>
+                <h3>Marketing & PR</h3>
+                <div class="department-description">
+                    For media inquiries, press releases, and marketing collaborations
+                </div>
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <i class="fas fa-phone"></i>
+                        <span><strong>Hotline:</strong> (02) 8567 8901</span>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-envelope"></i>
+                        <a href="mailto:marketing@eventify.com">marketing@eventify.com</a>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fab fa-facebook"></i>
+                        <a href="#">fb.com/eventifyph</a>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fab fa-instagram"></i>
+                        <a href="#">@eventifyph</a>
+                    </div>
+                </div>
+                <div class="office-hours">
+                    <p><i class="fas fa-clock"></i> Monday - Friday: 9:00 AM - 6:00 PM</p>
+                </div>
+            </div>
+
+            <!-- Human Resources -->
+            <div class="department-card">
+                <div class="department-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <h3>Human Resources</h3>
+                <div class="department-description">
+                    For job applications, internships, and career opportunities
+                </div>
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <i class="fas fa-envelope"></i>
+                        <a href="mailto:careers@eventify.com">careers@eventify.com</a>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fab fa-linkedin"></i>
+                        <a href="#">linkedin.com/company/eventify/careers</a>
+                    </div>
+                </div>
+                <div class="office-hours">
+                    <p><i class="fas fa-clock"></i> Monday - Friday: 9:00 AM - 5:00 PM</p>
+                    <p><i class="fas fa-file-alt"></i> Send your resume and portfolio</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Form Section -->
+        <div class="contact-form-section">
+            <h2>Send us a Message</h2>
+            <p>Fill out the form below and we'll get back to you within 24 hours</p>
+            
+            <div class="success-message" id="successMessage">
+                <i class="fas fa-check-circle"></i> Message sent successfully! We'll get back to you soon.
+            </div>
+            
+            <form id="contactForm" onsubmit="submitForm(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Full Name *</label>
+                        <input type="text" id="fullName" required placeholder="Enter your full name">
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address *</label>
+                        <input type="email" id="email" required placeholder="Enter your email">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="tel" id="phone" placeholder="Enter your phone number">
+                    </div>
+                    <div class="form-group">
+                        <label>Department *</label>
+                        <select id="department" required>
+                            <option value="">Select Department</option>
+                            <option value="Customer Support">Customer Support</option>
+                            <option value="Events & Bookings">Events & Bookings</option>
+                            <option value="Partnerships & Sponsorships">Partnerships & Sponsorships</option>
+                            <option value="Technical Support">Technical Support</option>
+                            <option value="Marketing & PR">Marketing & PR</option>
+                            <option value="Human Resources">Human Resources</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Subject *</label>
+                    <input type="text" id="subject" required placeholder="What is your inquiry about?">
+                </div>
+                
+                <div class="form-group">
+                    <label>Message *</label>
+                    <textarea id="message" required placeholder="Please provide details about your inquiry..."></textarea>
+                </div>
+                
+                <button type="submit" class="submit-btn">
+                    <i class="fas fa-paper-plane"></i> Send Message
+                </button>
+            </form>
+        </div>
+
+        <!-- Map & Location -->
+        <div class="map-section">
+            <h3><i class="fas fa-map-marker-alt"></i> Visit Our Office</h3>
+            <div class="map-placeholder">
+                <i class="fas fa-map"></i>
+                <p><strong>Eventify Philippines</strong></p>
+                <p>7th Floor, Ayala Tower One</p>
+                <p>Ayala Avenue, Makati City, 1226</p>
+                <p>Metro Manila, Philippines</p>
+                <div class="address">
+                    <p><i class="fas fa-phone"></i> (02) 8123 4567</p>
+                    <p><i class="fas fa-envelope"></i> info@eventify.com</p>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <div class="footer-brand">
+                <div class="logo"><i class=""><img src="logo_1.png" alt="Eventify Logo" style="height: 100px;"></i></div>
+                <p>Your gateway to the best experiences. Book with confidence.</p>
+                <div class="social">
+                    <i class="fab fa-instagram"></i>
+                    <i class="fab fa-twitter"></i>
+                    <i class="fab fa-facebook-f"></i>
+                    <i class="fab fa-tiktok"></i>
+                </div>
+            </div>
+            <div class="footer-links">
+                <div class="footer-col">
+                    <p>Explore</p>
+                    <a onclick="window.location.href='events.html'">All Events</a>
+                </div>
+                <div class="footer-col">
+                    <p>Support</p>
+                    <a onclick="window.location.href='contact.html'">Contact Us</a>
+                </div>
+                <div class="footer-col">
+                    <p>Eventify</p>
+                    <a>About</a>
+                    <a onclick="window.location.href='blog.html'">Blog</a>
+                </div>
+            </div>
+        </footer>
+        <hr>
+        <div class="copyright">
+            © 2025 Eventify — book experiences, not just tickets. All rights reserved.
+        </div>
+    </div>
+
+    <script>
+        function checkLoginState() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+            const userName = localStorage.getItem('userName') || 'User';
+            const navButtons = document.getElementById('navButtons');
+            
+            if (isLoggedIn) {
+                navButtons.innerHTML = `
+                    <div class="user-profile-mini" onclick="window.location.href='profile.html'">
+                        <div class="user-avatar">${userName.charAt(0).toUpperCase()}</div>
+                        <span class="user-name">${userName}</span>
+                    </div>
+                    <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                `;
+            } else {
+                navButtons.innerHTML = `
+                    <a href="login_signup.html" class="btn-outline"><i class="fas fa-user"></i> Sign in</a>
+                    <a href="login_signup.html" class="btn-primary">List your event</a>
+                `;
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('userName');
+            localStorage.removeItem('userEmail');
+            window.location.href = 'homepage.html';
+        }
+
+        function submitForm(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('fullName').value;
+            const email = document.getElementById('email').value;
+            const department = document.getElementById('department').value;
+            const subject = document.getElementById('subject').value;
+            const message = document.getElementById('message').value;
+            
+            if (name && email && department && subject && message) {
+                const successMessage = document.getElementById('successMessage');
+                successMessage.classList.add('show');
+                
+                document.getElementById('contactForm').reset();
+                
+                setTimeout(() => {
+                    successMessage.classList.remove('show');
+                }, 5000);
+                
+                console.log('Message sent:', { name, email, department, subject, message });
+            }
+        }
+
+        window.onload = function() {
+            checkLoginState();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eventify — Event Details</title>
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css">
+    <!-- html2pdf library for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- Supabase JS Library -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background-color: #fbfaf8;
+            color: #1e1e2f;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 32px;
+        }
+
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #3b2b7c, #b94e97);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            cursor: pointer;
+        }
+
+        .logo i {
+            color: #b94e97;
+            font-size: 30px;
+            margin-right: 6px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 36px;
+            font-weight: 500;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #2d2a44;
+            transition: color 0.2s;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover {
+            color: #b94e97;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid #3b2b7c;
+            color: #3b2b7c;
+            padding: 10px 22px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-outline:hover {
+            background: #3b2b7c;
+            color: white;
+        }
+
+        .btn-primary {
+            background: #3b2b7c;
+            border: none;
+            color: white;
+            padding: 10px 26px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 8px 16px -6px rgba(59, 43, 124, 0.25);
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary:hover {
+            background: #2a1e5c;
+            transform: translateY(-2px);
+        }
+
+        .user-profile-mini {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #f0eafc;
+            padding: 8px 18px 8px 12px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .user-profile-mini:hover {
+            background: #e5d9fc;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #3b2b7c, #b94e97);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: #2d2a44;
+            max-width: 120px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .logout-btn {
+            background: none;
+            border: 1px solid #d1c4e9;
+            color: #5f5791;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .logout-btn:hover {
+            background: #f0eafc;
+            border-color: #b94e97;
+            color: #b94e97;
+        }
+
+        .back-btn {
+            background: none;
+            border: 2px solid #ede7f5;
+            color: #5f5791;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            margin: 20px 0;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .back-btn:hover {
+            border-color: #b94e97;
+            color: #b94e97;
+        }
+
+        .event-header {
+            background: linear-gradient(145deg, #ddd1fc, #fcc9df);
+            border-radius: 50px;
+            padding: 40px;
+            margin: 20px 0 40px;
+        }
+
+        .event-header h1 {
+            font-size: 48px;
+            color: #1e1837;
+            margin-bottom: 20px;
+        }
+
+        .event-meta-large {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            font-size: 18px;
+            color: #2d2750;
+        }
+
+        .event-meta-large i {
+            color: #b94e97;
+            margin-right: 8px;
+            width: 20px;
+        }
+
+        .event-meta-large span {
+            display: flex;
+            align-items: center;
+        }
+
+        .event-content {
+            display: flex;
+            gap: 40px;
+            flex-wrap: wrap;
+            margin-bottom: 50px;
+        }
+
+        .event-info {
+            flex: 2;
+            min-width: 300px;
+        }
+
+        .booking-section {
+            flex: 1;
+            min-width: 350px;
+        }
+
+        .info-card {
+            background: white;
+            border-radius: 30px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 15px 30px -10px rgba(84, 67, 121, 0.15);
+            border: 1px solid #f0e9fc;
+        }
+
+        .info-card h3 {
+            font-size: 24px;
+            color: #2d2650;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-card h3 i {
+            color: #b94e97;
+        }
+
+        .description {
+            font-size: 18px;
+            color: #4a426b;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .venue-details {
+            background: #f7f1fe;
+            border-radius: 20px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .venue-details p {
+            margin: 10px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #2d2750;
+        }
+
+        .venue-details i {
+            color: #b94e97;
+            width: 20px;
+        }
+
+        .price-card {
+            background: linear-gradient(135deg, #3b2b7c, #b94e97);
+            color: white;
+            border-radius: 30px;
+            padding: 30px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .price-card h2 {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .price-card small {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .availability-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 20px;
+            border-radius: 40px;
+            margin-top: 15px;
+            font-weight: 600;
+        }
+
+        .seat-selection {
+            background: white;
+            border-radius: 30px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid #f0e9fc;
+        }
+
+        .seat-categories {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .seat-cat {
+            flex: 1;
+            min-width: 100px;
+            padding: 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 2px solid #ede7f5;
+            text-align: center;
+        }
+
+        .seat-cat:hover {
+            border-color: #b94e97;
+        }
+
+        .seat-cat.selected {
+            border-color: #b94e97;
+            background: #fdf5ff;
+            box-shadow: 0 5px 15px rgba(185, 78, 151, 0.2);
+        }
+
+        .seat-cat h4 {
+            font-size: 18px;
+            color: #2d2650;
+            margin-bottom: 10px;
+        }
+
+        .seat-cat .price {
+            font-size: 24px;
+            font-weight: 700;
+            color: #3b2b7c;
+            margin: 10px 0;
+        }
+
+        .seat-cat .available {
+            font-size: 14px;
+            color: #4CAF50;
+        }
+
+        .venue-map {
+            background: #f0eafc;
+            border-radius: 20px;
+            padding: 30px;
+            margin: 20px 0;
+        }
+
+        .venue-map h4 {
+            font-size: 18px;
+            color: #2d2650;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .stage-indicator {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 10px;
+            background: #3b2b7c;
+            color: white;
+            border-radius: 40px;
+            font-weight: 600;
+        }
+
+        .seat-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 8px;
+            margin: 20px 0;
+        }
+
+        .seat {
+            aspect-ratio: 1;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 2px solid transparent;
+            color: white;
+        }
+
+        .seat.standard { background: #4CAF50; }
+        .seat.media { background: #FF9800; }
+        .seat.vip { background: #9C27B0; }
+        .seat.taken { background: #f44336; cursor: not-allowed; opacity: 0.6; }
+        .seat.selected { border: 3px solid #3b2b7c; transform: scale(1.05); box-shadow: 0 0 0 2px white, 0 0 0 4px #b94e97; }
+
+        .seat-legend {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+            justify-content: center;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #4a426b;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 5px;
+        }
+
+        .legend-color.standard { background: #4CAF50; }
+        .legend-color.media { background: #FF9800; }
+        .legend-color.vip { background: #9C27B0; }
+        .legend-color.taken { background: #f44336; }
+
+        .booking-summary {
+            background: #f7f1fe;
+            border-radius: 20px;
+            padding: 25px;
+            margin: 20px 0;
+        }
+
+        .summary-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2d2650;
+            margin-bottom: 15px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 12px 0;
+            font-size: 16px;
+            color: #4a426b;
+        }
+
+        .summary-row.total {
+            font-size: 24px;
+            font-weight: 700;
+            color: #3b2b7c;
+            border-top: 2px dashed #d1c4e9;
+            padding-top: 15px;
+            margin-top: 15px;
+        }
+
+        .selected-seats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 15px 0;
+        }
+
+        .selected-seat-tag {
+            background: linear-gradient(135deg, #3b2b7c, #b94e97);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .selected-seat-tag i {
+            cursor: pointer;
+        }
+
+        .book-btn {
+            background: linear-gradient(135deg, #3b2b7c, #b94e97);
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 18px;
+            width: 100%;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 20px;
+        }
+
+        .book-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px #b94e97;
+        }
+
+        .book-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .login-warning {
+            background: #fff3cd;
+            border: 1px solid #ffeeba;
+            color: #856404;
+            padding: 15px;
+            border-radius: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .payment-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .payment-modal.active {
+            display: flex;
+        }
+
+        .payment-content {
+            background: white;
+            border-radius: 40px;
+            padding: 40px;
+            max-width: 550px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+        }
+
+        .payment-content h2 {
+            font-size: 32px;
+            color: #2d2650;
+            margin-bottom: 20px;
+        }
+
+        .payment-summary {
+            background: #f7f1fe;
+            border-radius: 20px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .payment-option {
+            border: 2px solid #ede7f5;
+            border-radius: 20px;
+            padding: 20px;
+            margin: 15px 0;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .payment-option:hover {
+            border-color: #b94e97;
+        }
+
+        .payment-option.selected {
+            border-color: #b94e97;
+            background: #fdf5ff;
+        }
+
+        .payment-option-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .payment-option-header i {
+            font-size: 28px;
+            color: #b94e97;
+            width: 40px;
+        }
+
+        .payment-option-header h4 {
+            font-size: 18px;
+            color: #2d2650;
+        }
+
+        .payment-details {
+            display: none;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #ede7f5;
+        }
+
+        .payment-details.show {
+            display: block;
+        }
+
+        .payment-details input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ede7f5;
+            border-radius: 20px;
+            margin: 10px 0;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .payment-details input:focus {
+            border-color: #b94e97;
+        }
+
+        .card-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .pay-btn {
+            background: linear-gradient(135deg, #3b2b7c, #b94e97);
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 18px;
+            width: 100%;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 20px;
+        }
+
+        .pay-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px #b94e97;
+        }
+
+        .close-modal {
+            float: right;
+            font-size: 24px;
+            cursor: pointer;
+            color: #71699b;
+        }
+
+        .receipt {
+            background: #f7f1fe;
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 20px;
+        }
+
+        .receipt h3 {
+            color: #2d2650;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .receipt-details {
+            margin: 20px 0;
+        }
+
+        .receipt-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 15px 0;
+            padding: 10px 0;
+            border-bottom: 1px solid #d1c4e9;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .success-icon {
+            text-align: center;
+            font-size: 64px;
+            color: #4CAF50;
+            margin-bottom: 20px;
+        }
+
+        .download-btn {
+            background: white;
+            border: 2px solid #3b2b7c;
+            color: #3b2b7c;
+            padding: 15px;
+            border-radius: 50px;
+            font-weight: 600;
+            width: 100%;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 20px;
+        }
+
+        .download-btn:hover {
+            background: #3b2b7c;
+            color: white;
+        }
+
+        .footer {
+            padding: 40px 0 30px;
+            border-top: 2px solid #ede7f5;
+            margin-top: 40px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            color: #4f4877;
+        }
+
+        .footer-brand { max-width: 250px; }
+        .footer-brand .logo { font-size: 30px; margin-bottom: 16px; }
+        .footer-brand p { margin: 14px 0 20px; color: #5f5791; }
+        .social i { font-size: 24px; margin-right: 20px; color: #6c5f9e; cursor: pointer; }
+        .social i:hover { color: #b94e97; }
+
+        .footer-links {
+            display: flex;
+            gap: 70px;
+            flex-wrap: wrap;
+        }
+
+        .footer-col p { font-weight: 600; margin-bottom: 12px; color: #2a2442; }
+        .footer-col a { display: block; color: #5f5791; text-decoration: none; margin-bottom: 10px; cursor: pointer; }
+        .footer-col a:hover { color: #b94e97; }
+
+        hr { border: 1px solid #f0e9fc; margin: 30px 0 20px; }
+        .copyright { text-align: center; color: #877ea8; font-size: 14px; }
+
+        /* PDF-specific fixes */
+        #receiptToPrint {
+            break-inside: avoid;
+        }
+
+        .receipt-details {
+            break-inside: auto;
+        }
+
+        #receiptToPrint {
+            width: 100% !important;
+            max-width: 100% !important;
+            box-sizing: border-box;
+            background: white !important;
+            padding: 40px 35px !important;
+            margin: 0 auto;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .receipt-details .receipt-item {
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .receipt h3,
+        .receipt-details {
+            page-break-inside: avoid;
+        }
+
+        @media print {
+            #receiptToPrint {
+                margin: 0;
+                padding: 30px !important;
+                box-shadow: none !important;
+            }
+        }
+
+        @media (max-width: 800px) {
+            .navbar { flex-direction: column; gap: 20px; }
+            .event-content { flex-direction: column; }
+            .seat-grid { grid-template-columns: repeat(6, 1fr); }
+            .footer { flex-direction: column; gap: 40px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="navbar">
+            <div class="logo" onclick="window.location.href='homepage.html'">
+                <img src="logo_1.png" alt="Eventify Logo" style="height: 100px;">
+                <i class=""></i>
+            </div>
+            <div class="nav-links">
+                <a onclick="window.location.href='homepage.html'">Home</a>
+                <a onclick="window.location.href='events.html'">Events</a>
+                <a onclick="window.location.href='blog.html'">Blog</a>
+                <a href="contact.html">Contact</a>
+            </div>
+            <div class="nav-buttons" id="navButtons"></div>
+        </nav>
+
+        <a href="javascript:history.back()" class="back-btn">
+            <i class="fas fa-arrow-left"></i> Back to Events
+        </a>
+
+        <div id="eventDetailsContainer"></div>
+
+        <footer class="footer">
+            <div class="footer-brand">
+                <div class="logo">
+                    <img src="logo_1.png" alt="Eventify Logo" style="height: 100px;">
+                </div>
+                <p>Your gateway to the best experiences. Book with confidence.</p>
+                <div class="social">
+                    <i class="fab fa-instagram"></i>
+                    <i class="fab fa-twitter"></i>
+                    <i class="fab fa-facebook-f"></i>
+                    <i class="fab fa-tiktok"></i>
+                </div>
+            </div>
+            <div class="footer-links">
+                <div class="footer-col">
+                    <p>Explore</p>
+                    <a onclick="window.location.href='events.html'">All Events</a>
+                </div>
+                <div class="footer-col">
+                    <p>Support</p>
+                    <a href="contact.html">Contact</a>
+                </div>
+                <div class="footer-col">
+                    <p>Eventify</p>
+                    <a onclick="window.location.href='blog.html'">Blog</a>
+                </div>
+            </div>
+        </footer>
+        <hr>
+        <div class="copyright">
+            © 2025 Eventify — book experiences, not just tickets. All rights reserved.
+        </div>
+    </div>
+
+    <div class="payment-modal" id="paymentModal">
+        <div class="payment-content" id="paymentContent"></div>
+    </div>
+
+    <script>
+        // Supabase Configuration
+        const SUPABASE_URL = 'https://vqyetsvlouiyryfpvgvu.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZxeWV0c3Zsb3VpeXJ5ZnB2Z3Z1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5MjEwMjUsImV4cCI6MjA5MDQ5NzAyNX0.FhsFbMjD-KaYWQXMXeXfGnfKOrhjIFBUqK_ZPw_FAEg';
+        let supabaseClient = null;
+        
+        let currentEvent = null;
+        let selectedSeats = [];
+        let takenSeats = [];
+        let isLoggedIn = false;
+        let currentUserName = '';
+        let currentUserEmail = '';
+
+        const seatLayout = {
+            rows: 8, columns: 8,
+            categories: {
+                standard: { rows: [3,4,5,6], price: 2500, color: '#4CAF50' },
+                media: { rows: [2,7], price: 3500, color: '#FF9800' },
+                vip: { rows: [1,8], price: 5000, color: '#9C27B0' }
+            }
+        };
+
+        // Initialize Supabase
+        function initSupabase() {
+            if (typeof window.supabase !== 'undefined') {
+                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            } else {
+                console.error('Supabase library not loaded');
+            }
+        }
+
+        // Load event from Supabase
+        async function loadEventFromSupabase(eventId) {
+            try {
+                const { data, error } = await supabaseClient
+                    .from('events')
+                    .select('*')
+                    .eq('id', eventId)
+                    .single();
+                
+                if (error) throw error;
+                
+                currentEvent = data;
+                document.title = `Eventify — ${currentEvent.title}`;
+                displayEventDetails();
+                
+                // Load taken seats from bookings
+                await loadTakenSeats(eventId);
+            } catch (error) {
+                console.error('Error loading event:', error);
+                document.getElementById('eventDetailsContainer').innerHTML = `
+                    <div class="event-header">
+                        <h1>Event Not Found</h1>
+                        <p>Sorry, we couldn't find this event. Please go back and try again.</p>
+                        <a href="events.html" class="back-btn">Back to Events</a>
+                    </div>
+                `;
+            }
+        }
+
+        // Load taken seats from existing bookings
+        async function loadTakenSeats(eventId) {
+            try {
+                const { data, error } = await supabaseClient
+                    .from('bookings')
+                    .select('seats')
+                    .eq('event_id', eventId);
+                
+                if (error) throw error;
+                
+                const taken = [];
+                data.forEach(booking => {
+                    if (booking.seats && Array.isArray(booking.seats)) {
+                        taken.push(...booking.seats);
+                    }
+                });
+                takenSeats = taken;
+                displayEventDetails();
+            } catch (error) {
+                console.error('Error loading taken seats:', error);
+                takenSeats = [];
+            }
+        }
+
+        // Check login state from Supabase and localStorage
+        async function checkLoginState() {
+            if (!supabaseClient) return;
+            
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            const isAdminLoggedIn = localStorage.getItem('isAdmin') === 'true';
+            
+            if (session) {
+                isLoggedIn = true;
+                currentUserEmail = session.user.email;
+                
+                const { data: profile } = await supabaseClient
+                    .from('user_profiles')
+                    .select('name')
+                    .eq('id', session.user.id)
+                    .single();
+                
+                currentUserName = profile?.name || session.user.email.split('@')[0];
+                localStorage.setItem('userName', currentUserName);
+                localStorage.setItem('userEmail', currentUserEmail);
+                localStorage.setItem('userId', session.user.id);
+            } else if (isAdminLoggedIn) {
+                isLoggedIn = true;
+                currentUserName = localStorage.getItem('userName') || 'Admin';
+                currentUserEmail = localStorage.getItem('userEmail') || 'admin@eventify.com';
+            } else {
+                isLoggedIn = false;
+                currentUserName = '';
+                currentUserEmail = '';
+            }
+            
+            updateNavButtons();
+        }
+
+        function updateNavButtons() {
+            const navButtons = document.getElementById('navButtons');
+            const isAdmin = localStorage.getItem('isAdmin') === 'true';
+            
+            if (isLoggedIn) {
+                navButtons.innerHTML = `
+                    <div class="user-profile-mini" onclick="window.location.href='profile.html'">
+                        <div class="user-avatar">${currentUserName.charAt(0).toUpperCase()}</div>
+                        <span class="user-name">${currentUserName}</span>
+                    </div>
+                    <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                `;
+            } else {
+                navButtons.innerHTML = `
+                    <a href="login_signup.html" class="btn-outline"><i class="fas fa-user"></i> Sign in</a>
+                    <a href="login_signup.html" class="btn-primary">List your event</a>
+                `;
+            }
+        }
+
+        async function logout() {
+            if (supabaseClient) {
+                await supabaseClient.auth.signOut();
+            }
+            localStorage.clear();
+            window.location.href = 'homepage.html';
+        }
+
+        function loadEventDetails() {
+            const urlParams = new URLSearchParams(window.location.search);
+            let eventId = urlParams.get('id');
+            if (!eventId) eventId = localStorage.getItem('currentEventId');
+            eventId = parseInt(eventId);
+            
+            if (isNaN(eventId)) {
+                document.getElementById('eventDetailsContainer').innerHTML = '<p>Invalid event ID</p>';
+                return;
+            }
+            
+            loadEventFromSupabase(eventId);
+        }
+
+        function displayEventDetails() {
+            if (!currentEvent) return;
+            
+            const container = document.getElementById('eventDetailsContainer');
+            container.innerHTML = `
+                <div class="event-header">
+                    <h1>${escapeHtml(currentEvent.title)}</h1>
+                    <div class="event-meta-large">
+                        <span><i class="fas fa-calendar"></i> ${new Date(currentEvent.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</span>
+                        <span><i class="fas fa-clock"></i> ${currentEvent.time}</span>
+                        <span><i class="fas fa-map-marker-alt"></i> ${escapeHtml(currentEvent.location)}</span>
+                        <span><i class="fas fa-tag"></i> ${currentEvent.category}</span>
+                    </div>
+                </div>
+                <div class="event-content">
+                    <div class="event-info">
+                        <div class="info-card">
+                            <h3><i class="fas fa-info-circle"></i> About This Event</h3>
+                            <p class="description">${escapeHtml(currentEvent.description)}</p>
+                            <div class="venue-details">
+                                <p><i class="fas fa-building"></i> <strong>Venue:</strong> ${escapeHtml(currentEvent.venue)}</p>
+                                <p><i class="fas fa-user-tie"></i> <strong>Organizer:</strong> ${escapeHtml(currentEvent.organizer || 'Eventify')}</p>
+                                <p><i class="fas fa-envelope"></i> <strong>Contact:</strong> ${escapeHtml(currentEvent.contact || 'support@eventify.com')}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="booking-section">
+                        <div class="price-card">
+                            <h2>₱${currentEvent.price.toLocaleString()}</h2>
+                            <small>per person</small>
+                            <div class="availability-badge"><i class="fas fa-users"></i> ${currentEvent.available_seats.toLocaleString()} seats available</div>
+                        </div>
+                        ${isLoggedIn ? `
+                            <div class="seat-selection">
+                                <h3><i class="fas fa-couch"></i> Select Your Seats</h3>
+                                <div class="seat-categories">
+                                    <div class="seat-cat" onclick="selectCategory('standard')">
+                                        <h4>Standard</h4>
+                                        <div class="price">₱${seatLayout.categories.standard.price.toLocaleString()}</div>
+                                        <div class="available">Good view</div>
+                                    </div>
+                                    <div class="seat-cat" onclick="selectCategory('media')">
+                                        <h4>Media</h4>
+                                        <div class="price">₱${seatLayout.categories.media.price.toLocaleString()}</div>
+                                        <div class="available">Better view</div>
+                                    </div>
+                                    <div class="seat-cat" onclick="selectCategory('vip')">
+                                        <h4>VIP</h4>
+                                        <div class="price">₱${seatLayout.categories.vip.price.toLocaleString()}</div>
+                                        <div class="available">Best experience</div>
+                                    </div>
+                                </div>
+                                <div class="venue-map">
+                                    <h4>Venue Layout</h4>
+                                    <div class="stage-indicator"><i class="fas fa-microphone"></i> STAGE <i class="fas fa-microphone"></i></div>
+                                    <div class="seat-grid" id="seatGrid">${generateSeatGrid()}</div>
+                                    <div class="seat-legend">
+                                        <div class="legend-item"><div class="legend-color standard"></div><span>Standard (₱${seatLayout.categories.standard.price.toLocaleString()})</span></div>
+                                        <div class="legend-item"><div class="legend-color media"></div><span>Media (₱${seatLayout.categories.media.price.toLocaleString()})</span></div>
+                                        <div class="legend-item"><div class="legend-color vip"></div><span>VIP (₱${seatLayout.categories.vip.price.toLocaleString()})</span></div>
+                                        <div class="legend-item"><div class="legend-color taken"></div><span>Taken</span></div>
+                                    </div>
+                                </div>
+                                <div id="selectedSeatsContainer">${displaySelectedSeats()}</div>
+                                <div class="booking-summary" id="bookingSummary">${updateBookingSummary()}</div>
+                                <button class="book-btn" id="bookBtn" onclick="openPaymentModal()" ${selectedSeats.length === 0 ? 'disabled' : ''}><i class="fas fa-ticket-alt"></i> Proceed to Payment</button>
+                            </div>
+                        ` : `
+                            <div class="login-warning">
+                                <i class="fas fa-lock" style="font-size: 24px; margin-bottom: 10px;"></i>
+                                <h3>Please sign in to book tickets</h3>
+                                <p style="margin: 15px 0;">You need to be logged in to select seats and make a booking.</p>
+                                <a href="login_signup.html" class="btn-primary" style="display: inline-block; padding: 12px 30px;">Sign In</a>
+                            </div>
+                        `}
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateSeatGrid() {
+            let grid = '';
+            for (let row = 1; row <= seatLayout.rows; row++) {
+                for (let col = 1; col <= seatLayout.columns; col++) {
+                    const seatId = `${row}-${col}`;
+                    let category = 'standard';
+                    if (seatLayout.categories.vip.rows.includes(row)) category = 'vip';
+                    else if (seatLayout.categories.media.rows.includes(row)) category = 'media';
+                    const isTaken = takenSeats.includes(seatId);
+                    const isSelected = selectedSeats.includes(seatId);
+                    grid += `<div class="seat ${category} ${isTaken ? 'taken' : ''} ${isSelected ? 'selected' : ''}" onclick="${!isTaken ? `toggleSeat('${seatId}')` : ''}">${col}</div>`;
+                }
+            }
+            return grid;
+        }
+
+        function toggleSeat(seatId) {
+            const index = selectedSeats.indexOf(seatId);
+            if (index === -1) {
+                if (selectedSeats.length < 10) selectedSeats.push(seatId);
+                else alert('You can only book up to 10 seats at a time');
+            } else selectedSeats.splice(index, 1);
+            displayEventDetails();
+        }
+
+        function selectCategory(category) { }
+
+        function displaySelectedSeats() {
+            if (selectedSeats.length === 0) return '<p style="color: #71699b; text-align: center; margin: 20px 0;">No seats selected yet</p>';
+            let html = '<div class="selected-seats">';
+            selectedSeats.forEach(seat => html += `<span class="selected-seat-tag">Seat ${seat} <i class="fas fa-times" onclick="removeSeat('${seat}')"></i></span>`);
+            html += '</div>';
+            return html;
+        }
+
+        function removeSeat(seatId) {
+            const index = selectedSeats.indexOf(seatId);
+            if (index !== -1) selectedSeats.splice(index, 1);
+            displayEventDetails();
+        }
+
+        function updateBookingSummary() {
+            if (selectedSeats.length === 0) return '';
+            let subtotal = 0;
+            selectedSeats.forEach(seat => {
+                const [row] = seat.split('-').map(Number);
+                let price = seatLayout.categories.standard.price;
+                if (seatLayout.categories.vip.rows.includes(row)) price = seatLayout.categories.vip.price;
+                else if (seatLayout.categories.media.rows.includes(row)) price = seatLayout.categories.media.price;
+                subtotal += price;
+            });
+            const serviceFee = subtotal * 0.1;
+            const total = subtotal + serviceFee;
+            return `
+                <div class="summary-title">Booking Summary</div>
+                <div class="summary-row"><span>Subtotal (${selectedSeats.length} seats)</span><span>₱${subtotal.toLocaleString()}</span></div>
+                <div class="summary-row"><span>Service Fee (10%)</span><span>₱${serviceFee.toLocaleString()}</span></div>
+                <div class="summary-row total"><span>Total</span><span>₱${total.toLocaleString()}</span></div>
+            `;
+        }
+
+        function openPaymentModal() {
+            if (!isLoggedIn) { alert('Please sign in to continue'); window.location.href = 'login_signup.html'; return; }
+            if (selectedSeats.length === 0) { alert('Please select at least one seat'); return; }
+           
+            let subtotal = 0;
+            selectedSeats.forEach(seat => {
+                const [row] = seat.split('-').map(Number);
+                let price = seatLayout.categories.standard.price;
+                if (seatLayout.categories.vip.rows.includes(row)) price = seatLayout.categories.vip.price;
+                else if (seatLayout.categories.media.rows.includes(row)) price = seatLayout.categories.media.price;
+                subtotal += price;
+            });
+            const serviceFee = subtotal * 0.1;
+            const total = subtotal + serviceFee;
+           
+            const modal = document.getElementById('paymentModal');
+            const content = document.getElementById('paymentContent');
+            content.innerHTML = `
+                <span class="close-modal" onclick="closePaymentModal()">&times;</span>
+                <h2>Complete Your Booking</h2>
+                <div class="payment-summary">
+                    <h3 style="margin-bottom: 15px;">Order Summary</h3>
+                    <p><strong>Event:</strong> ${escapeHtml(currentEvent.title)}</p>
+                    <p><strong>Date:</strong> ${new Date(currentEvent.date).toLocaleDateString()}</p>
+                    <p><strong>Seats:</strong> ${selectedSeats.join(', ')}</p>
+                    <p><strong>Quantity:</strong> ${selectedSeats.length} tickets</p>
+                    <hr style="margin: 15px 0;">
+                    <p><strong>Subtotal:</strong> ₱${subtotal.toLocaleString()}</p>
+                    <p><strong>Service Fee:</strong> ₱${serviceFee.toLocaleString()}</p>
+                    <p style="font-size: 20px; font-weight: 700; color: #3b2b7c; margin-top: 15px;"><strong>Total:</strong> ₱${total.toLocaleString()}</p>
+                </div>
+                <h3>Select Payment Method</h3>
+               
+                <div class="payment-option" onclick="selectPaymentMethod('card')" id="paymentCard">
+                    <div class="payment-option-header"><i class="fas fa-credit-card"></i><h4>Credit / Debit Card</h4></div>
+                    <div class="payment-details" id="cardDetails">
+                        <input type="text" placeholder="Card Number" id="cardNumber">
+                        <input type="text" placeholder="Cardholder Name" id="cardName">
+                        <div class="card-row">
+                            <input type="text" placeholder="MM/YY" id="cardExpiry">
+                            <input type="text" placeholder="CVV" id="cardCvv">
+                        </div>
+                    </div>
+                </div>
+               
+                <div class="payment-option" onclick="selectPaymentMethod('gcash')" id="paymentGcash">
+                    <div class="payment-option-header"><i class="fas fa-mobile-alt"></i><h4>GCash</h4></div>
+                    <div class="payment-details" id="gcashDetails">
+                        <input type="text" placeholder="GCash Mobile Number" id="gcashNumber">
+                        <input type="text" placeholder="Full Name" id="gcashName">
+                        <input type="text" placeholder="Reference Number (Optional)" id="gcashRef">
+                    </div>
+                </div>
+               
+                <div class="payment-option" onclick="selectPaymentMethod('paymaya')" id="paymentPaymaya">
+                    <div class="payment-option-header"><i class="fas fa-wallet"></i><h4>PayMaya</h4></div>
+                    <div class="payment-details" id="paymayaDetails">
+                        <input type="text" placeholder="PayMaya Mobile Number" id="paymayaNumber">
+                        <input type="text" placeholder="Full Name" id="paymayaName">
+                        <input type="email" placeholder="Email Address" id="paymayaEmail">
+                    </div>
+                </div>
+               
+                <button class="pay-btn" onclick="processPayment(${total})"><i class="fas fa-lock"></i> Pay ₱${total.toLocaleString()}</button>
+            `;
+            modal.classList.add('active');
+        }
+
+        function selectPaymentMethod(method) {
+            document.querySelectorAll('.payment-option').forEach(opt => opt.classList.remove('selected'));
+            document.querySelectorAll('.payment-details').forEach(detail => detail.classList.remove('show'));
+           
+            if (method === 'card') {
+                document.getElementById('paymentCard').classList.add('selected');
+                document.getElementById('cardDetails').classList.add('show');
+            } else if (method === 'gcash') {
+                document.getElementById('paymentGcash').classList.add('selected');
+                document.getElementById('gcashDetails').classList.add('show');
+            } else if (method === 'paymaya') {
+                document.getElementById('paymentPaymaya').classList.add('selected');
+                document.getElementById('paymayaDetails').classList.add('show');
+            }
+        }
+
+        function validatePaymentDetails() {
+            const selected = document.querySelector('.payment-option.selected');
+            if (!selected) { alert('Please select a payment method'); return false; }
+           
+            if (selected.id === 'paymentCard') {
+                const cardNum = document.getElementById('cardNumber')?.value;
+                const cardName = document.getElementById('cardName')?.value;
+                const expiry = document.getElementById('cardExpiry')?.value;
+                const cvv = document.getElementById('cardCvv')?.value;
+                if (!cardNum || !cardName || !expiry || !cvv) {
+                    alert('Please fill in all card details');
+                    return false;
+                }
+                if (cardNum.length < 15) { alert('Please enter a valid card number'); return false; }
+                if (cvv.length < 3) { alert('Please enter a valid CVV'); return false; }
+            }
+            else if (selected.id === 'paymentGcash') {
+                const number = document.getElementById('gcashNumber')?.value;
+                const name = document.getElementById('gcashName')?.value;
+                if (!number || !name) {
+                    alert('Please fill in all GCash details');
+                    return false;
+                }
+                if (number.length < 10) { alert('Please enter a valid mobile number'); return false; }
+            }
+            else if (selected.id === 'paymentPaymaya') {
+                const number = document.getElementById('paymayaNumber')?.value;
+                const name = document.getElementById('paymayaName')?.value;
+                const email = document.getElementById('paymayaEmail')?.value;
+                if (!number || !name || !email) {
+                    alert('Please fill in all PayMaya details');
+                    return false;
+                }
+                if (number.length < 10) { alert('Please enter a valid mobile number'); return false; }
+                if (!email.includes('@')) { alert('Please enter a valid email address'); return false; }
+            }
+            return true;
+        }
+
+        function processPayment(total) {
+            if (!validatePaymentDetails()) return;
+           
+            const selectedMethod = document.querySelector('.payment-option.selected h4')?.textContent || 'Card';
+            const payBtn = document.querySelector('.pay-btn');
+            payBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            payBtn.disabled = true;
+           
+            setTimeout(() => { showReceipt(total, selectedMethod); }, 2000);
+        }
+
+        async function saveBookingToSupabase(transactionId, total, paymentMethod, subtotal, serviceFee) {
+            const bookingData = {
+                id: transactionId,
+                event_id: currentEvent.id,
+                user_name: currentUserName,
+                user_email: currentUserEmail,
+                event_title: currentEvent.title,
+                event_date: currentEvent.date,
+                event_time: currentEvent.time,
+                venue: currentEvent.venue,
+                seats: selectedSeats,
+                quantity: selectedSeats.length,
+                subtotal: subtotal,
+                service_fee: serviceFee,
+                total: total,
+                payment_method: paymentMethod,
+                status: 'confirmed',
+                booking_date: new Date().toISOString()
+            };
+            
+            // Save booking to bookings table
+            const { error: bookingError } = await supabaseClient
+                .from('bookings')
+                .insert([bookingData]);
+            
+            if (bookingError) {
+                console.error('Error saving booking:', bookingError);
+                alert('There was an error saving your booking. Please try again.');
+                return false;
+            }
+            
+            // Update event available seats
+            const { error: eventError } = await supabaseClient
+                .from('events')
+                .update({ available_seats: currentEvent.available_seats - selectedSeats.length })
+                .eq('id', currentEvent.id);
+            
+            if (eventError) {
+                console.error('Error updating event seats:', eventError);
+            }
+            
+            // Update user profile (total_spent and bookings_count)
+            // First check if user profile exists
+            const { data: profile, error: profileError } = await supabaseClient
+                .from('user_profiles')
+                .select('total_spent, bookings_count')
+                .eq('email', currentUserEmail)
+                .single();
+            
+            if (profileError && profileError.code !== 'PGRST116') {
+                console.error('Error fetching profile:', profileError);
+            }
+            
+            if (profile) {
+                // Update existing profile
+                await supabaseClient
+                    .from('user_profiles')
+                    .update({
+                        total_spent: (profile.total_spent || 0) + total,
+                        bookings_count: (profile.bookings_count || 0) + 1
+                    })
+                    .eq('email', currentUserEmail);
+            } else {
+                // Create new profile if doesn't exist (for admin or legacy users)
+                const userId = localStorage.getItem('userId');
+                if (userId) {
+                    await supabaseClient
+                        .from('user_profiles')
+                        .insert([{
+                            id: userId,
+                            name: currentUserName,
+                            email: currentUserEmail,
+                            total_spent: total,
+                            bookings_count: 1,
+                            joined: new Date().toISOString().split('T')[0]
+                        }]);
+                }
+            }
+            
+            console.log('Booking saved to Supabase successfully!');
+            return true;
+        }
+
+        function showReceipt(total, paymentMethod) {
+            const content = document.getElementById('paymentContent');
+            const transactionId = 'TXN' + Math.random().toString(36).substr(2, 9).toUpperCase();
+            const date = new Date().toLocaleString('en-US', {
+                year: 'numeric', month: 'long', day: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            });
+
+            let subtotal = 0;
+            selectedSeats.forEach(seat => {
+                const [row] = seat.split('-').map(Number);
+                let price = seatLayout.categories.standard.price;
+                if (seatLayout.categories.vip.rows.includes(row)) price = seatLayout.categories.vip.price;
+                else if (seatLayout.categories.media.rows.includes(row)) price = seatLayout.categories.media.price;
+                subtotal += price;
+            });
+            const serviceFee = subtotal * 0.1;
+
+            // Save to Supabase
+            saveBookingToSupabase(transactionId, total, paymentMethod, subtotal, serviceFee);
+
+            content.innerHTML = `
+                <span class="close-modal" onclick="closePaymentModal()">&times;</span>
+                <div class="success-icon"><i class="fas fa-check-circle"></i></div>
+                <h2 style="text-align: center;">Payment Successful!</h2>
+
+                <div id="receiptToPrint" style="width: 210mm; max-width: 210mm; margin: 20px auto; padding: 25px 30px; background: white; box-shadow: 0 0 15px rgba(0,0,0,0.1); font-family: 'Inter', system-ui, sans-serif; font-size: 14px; line-height: 1.5; color: #1e1e2f; box-sizing: border-box;">
+                   
+                    <div style="text-align: center; margin-bottom: 25px;">
+                        <img src="logo_1.png" alt="Eventify Logo" style="height: 55px;">
+                        <p style="margin: 8px 0 0; font-size: 13px; color: #6b5e9e;">Official Booking Receipt</p>
+                    </div>
+
+                    <h3 style="margin: 30px 0 15px; font-size: 20px; color: #3b2b7c; border-bottom: 2px solid #e5d9fc; padding-bottom: 8px;">
+                        📋 Booking Details
+                    </h3>
+
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 25px;">
+                        <tr><td style="padding: 8px 0; width: 140px; font-weight: 600;">Transaction ID:</td><td style="padding: 8px 0; font-weight: 700; color: #3b2b7c;">${transactionId}</td></tr>
+                        <tr><td style="padding: 8px 0; font-weight: 600;">Booked By:</td><td style="padding: 8px 0;">${escapeHtml(currentUserName)} (${currentUserEmail})</td></tr>
+                        <tr><td style="padding: 8px 0; font-weight: 600;">Date & Time:</td><td style="padding: 8px 0;">${date}</td></tr>
+                        <tr><td style="padding: 8px 0; font-weight: 600;">Event:</td><td style="padding: 8px 0;">${escapeHtml(currentEvent.title)}</td></tr>
+                        <tr><td style="padding: 8px 0; font-weight: 600;">Venue:</td><td style="padding: 8px 0;">${escapeHtml(currentEvent.venue)}</td></tr>
+                        <tr><td style="padding: 8px 0; font-weight: 600;">Date:</td><td style="padding: 8px 0;">${new Date(currentEvent.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</td></tr>
+                        <tr><td style="padding: 8px 0; font-weight: 600;">Time:</td><td style="padding: 8px 0;">${currentEvent.time}</td></tr>
+                        <tr><td style="padding: 8px 0; font-weight: 600;">Seats:</td><td style="padding: 8px 0;">${selectedSeats.join(', ')}</td></tr>
+                        <tr><td style="padding: 8px 0; font-weight: 600;">Quantity:</td><td style="padding: 8px 0;">${selectedSeats.length} ticket${selectedSeats.length > 1 ? 's' : ''}</td></tr>
+                    </table>
+
+                    <h3 style="margin: 30px 0 15px; font-size: 20px; color: #3b2b7c; border-bottom: 2px solid #e5d9fc; padding-bottom: 8px;">
+                        💰 Payment Summary
+                    </h3>
+
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <tr><td style="padding: 8px 0; font-weight: 600;">Payment Method:</td><td style="padding: 8px 0; text-align: right; font-weight: 600;">${paymentMethod}</td></tr>
+                        <tr><td style="padding: 8px 0; font-weight: 600;">Subtotal:</td><td style="padding: 8px 0; text-align: right;">₱${subtotal.toLocaleString()}</td></tr>
+                        <tr><td style="padding: 8px 0; font-weight: 600;">Service Fee (10%):</td><td style="padding: 8px 0; text-align: right;">₱${serviceFee.toLocaleString()}</td></tr>
+                        <tr style="border-top: 2px solid #3b2b7c;">
+                            <td style="padding: 12px 0 8px; font-size: 18px; font-weight: 700;">Total Paid:</td>
+                            <td style="padding: 12px 0 8px; text-align: right; font-size: 22px; font-weight: 700; color: #3b2b7c;">₱${total.toLocaleString()}</td>
+                        </tr>
+                    </table>
+
+                    <div style="text-align: center; margin-top: 40px; padding-top: 20px; border-top: 2px dashed #d1c4e9;">
+                        <p style="font-size: 15px; margin: 0 0 8px;">Thank you for choosing Eventify! 🎉</p>
+                        <p style="font-size: 12px; color: #877ea8; margin: 0;">This is a computer-generated receipt. No signature required.</p>
+                    </div>
+                </div>
+
+                <p style="text-align: center; margin: 25px 0 15px; color: #4CAF50;">
+                    <i class="fas fa-envelope"></i> A confirmation email has been sent to your inbox
+                </p>
+                <button class="download-btn" onclick="downloadReceipt()"><i class="fas fa-download"></i> Download PDF Receipt</button>
+                <button class="pay-btn" style="margin-top: 10px;" onclick="window.location.href='events.html'"><i class="fas fa-calendar-alt"></i> Browse More Events</button>
+            `;
+        }
+
+        function downloadReceipt() {
+            const receiptElement = document.getElementById('receiptToPrint');
+            if (!receiptElement) {
+                alert('Receipt not found!');
+                return;
+            }
+
+            const transactionId = receiptElement.querySelector('strong') ?
+                receiptElement.querySelector('strong').textContent.trim() : 'TXN' + Date.now();
+
+            const eventTitle = currentEvent.title.replace(/[^a-z0-9]/gi, '_');
+            const filename = `${eventTitle}_${transactionId}.pdf`;
+
+            const originalPadding = receiptElement.style.padding;
+            receiptElement.style.padding = '25px 30px';
+
+            const opt = {
+                margin: [10, 10, 10, 10],
+                filename: filename,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: {
+                    scale: 2,
+                    useCORS: true,
+                    letterRendering: true,
+                    scrollY: 0
+                },
+                jsPDF: {
+                    unit: 'mm',
+                    format: 'a4',
+                    orientation: 'portrait'
+                }
+            };
+
+            html2pdf().set(opt).from(receiptElement).save().then(() => {
+                receiptElement.style.padding = originalPadding;
+            }).catch(err => {
+                console.error(err);
+                alert('Failed to generate PDF. Please try again.');
+                receiptElement.style.padding = originalPadding;
+            });
+        }
+       
+        function closePaymentModal() { 
+            document.getElementById('paymentModal').classList.remove('active'); 
+        }
+       
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+       
+        window.onload = function() { 
+            initSupabase();
+            checkLoginState().then(() => {
+                loadEventDetails();
+            });
+        };
+    </script>
+</body>
+</html>

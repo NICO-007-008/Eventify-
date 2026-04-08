@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eventify — Admin Dashboard</title>
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css">
+    <!-- Supabase JS Library -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background-color: #fbfaf8;
+            color: #1e1e2f;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 32px;
+        }
+
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 0;
+            flex-wrap: wrap;
+            border-bottom: 2px solid #ede7f5;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 28px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .logo span {
+            background: linear-gradient(135deg, #3b2b7c, #b94e97);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo i {
+            color: #b94e97;
+            font-size: 30px;
+        }
+
+        .admin-badge {
+            background: #b94e97;
+            color: white;
+            padding: 6px 15px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 15px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 36px;
+            font-weight: 500;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #2d2a44;
+            transition: color 0.2s;
+            cursor: pointer;
+            padding: 8px 0;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: #b94e97;
+            border-bottom: 2px solid #b94e97;
+        }
+
+        .logout-btn {
+            background: none;
+            border: 1px solid #d1c4e9;
+            color: #5f5791;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .logout-btn:hover {
+            background: #f0eafc;
+            border-color: #b94e97;
+            color: #b94e97;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 30px;
+            padding: 25px;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05);
+            border: 1px solid #f0e9fc;
+            transition: 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px -10px rgba(84, 67, 121, 0.15);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(145deg, #ddd1fc, #fcc9df);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 800;
+            color: #2d2650;
+        }
+
+        .stat-label {
+            color: #71699b;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .admin-tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #f0e9fc;
+            padding-bottom: 15px;
+        }
+
+        .admin-tab {
+            padding: 12px 28px;
+            border-radius: 40px;
+            background: white;
+            border: 2px solid #ede7f5;
+            font-weight: 600;
+            color: #5f5791;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .admin-tab:hover,
+        .admin-tab.active {
+            background: linear-gradient(135deg, #3b2b7c, #b94e97);
+            color: white;
+            border-color: transparent;
+        }
+
+        .add-event-btn {
+            background: linear-gradient(135deg, #3b2b7c, #b94e97);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 25px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.2s;
+        }
+
+        .add-event-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px #b94e97;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 30px;
+            padding: 25px;
+            overflow-x: auto;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05);
+            border: 1px solid #f0e9fc;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px 12px;
+            text-align: left;
+            border-bottom: 1px solid #f0e9fc;
+        }
+
+        th {
+            color: #2d2650;
+            font-weight: 600;
+            background: #fbfaf8;
+        }
+
+        td {
+            color: #4a426b;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .edit-btn, .delete-btn, .view-btn {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            border: none;
+        }
+
+        .edit-btn {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .edit-btn:hover {
+            background: #1976d2;
+            color: white;
+        }
+
+        .delete-btn {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .delete-btn:hover {
+            background: #c62828;
+            color: white;
+        }
+
+        .view-btn {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .view-btn:hover {
+            background: #2e7d32;
+            color: white;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-confirmed {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .status-completed {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .status-cancelled {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 40px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .modal-header h2 {
+            font-size: 28px;
+            color: #2d2650;
+        }
+
+        .close-modal {
+            font-size: 28px;
+            cursor: pointer;
+            color: #71699b;
+        }
+
+        .close-modal:hover {
+            color: #b94e97;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #2d2650;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ede7f5;
+            border-radius: 20px;
+            font-size: 14px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #b94e97;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .save-btn {
+            background: linear-gradient(135deg, #3b2b7c, #b94e97);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 16px;
+            width: 100%;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 20px;
+        }
+
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px #b94e97;
+        }
+
+        .refresh-btn {
+            background: #f0eafc;
+            color: #3b2b7c;
+            border: 2px solid #d1c4e9;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-left: 15px;
+        }
+
+        .refresh-btn:hover {
+            background: #e5d9fc;
+            border-color: #b94e97;
+        }
+
+        .footer {
+            padding: 30px 0;
+            border-top: 2px solid #ede7f5;
+            margin-top: 50px;
+            text-align: center;
+            color: #877ea8;
+            font-size: 14px;
+        }
+
+        @media (max-width: 800px) {
+            .container { padding: 0 20px; }
+            .navbar { flex-direction: column; gap: 15px; }
+            .form-row { flex-direction: column; }
+            .admin-tabs { flex-wrap: wrap; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="navbar">
+            <div class="logo" onclick="window.location.href='homepage.html'">
+                <img src="logo_1.png" alt="Eventify Logo" style="height: 100px;">
+                <span></span>
+                <span class="admin-badge">Admin</span>
+            </div>
+            <div class="nav-links">
+                <a class="active" onclick="switchTab('events')">Events</a>
+                <a onclick="switchTab('bookings')">Bookings</a>
+                <a onclick="switchTab('users')">Users</a>
+            </div>
+            <div>
+                <button class="refresh-btn" onclick="refreshAllData()"><i class="fas fa-sync-alt"></i> Refresh</button>
+                <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+        </nav>
+
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-calendar-alt"></i></div>
+                <div class="stat-value" id="totalEvents">0</div>
+                <div class="stat-label">Total Events</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-ticket-alt"></i></div>
+                <div class="stat-value" id="totalBookings">0</div>
+                <div class="stat-label">Total Bookings</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-users"></i></div>
+                <div class="stat-value" id="totalUsers">0</div>
+                <div class="stat-label">Total Users</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-peso-sign"></i></div>
+                <div class="stat-value" id="totalRevenue">₱0</div>
+                <div class="stat-label">Total Revenue</div>
+            </div>
+        </div>
+
+        <div class="admin-tabs">
+            <button class="admin-tab active" onclick="switchTab('events')">📅 Events Management</button>
+            <button class="admin-tab" onclick="switchTab('bookings')">🎫 Bookings</button>
+            <button class="admin-tab" onclick="switchTab('users')">👥 Users</button>
+        </div>
+
+        <div id="eventsTab" class="tab-content">
+            <button class="add-event-btn" onclick="openEventModal()">
+                <i class="fas fa-plus"></i> Add New Event
+            </button>
+            <div class="table-container">
+                <table id="eventsTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Date</th>
+                            <th>Venue</th>
+                            <th>Price</th>
+                            <th>Available</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="eventsTableBody">
+                        <tr><td colspan="8" style="text-align: center;">Loading events...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="bookingsTab" class="tab-content" style="display: none;">
+            <div class="table-container">
+                <table id="bookingsTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>User Name</th>
+                            <th>User Email</th>
+                            <th>Event</th>
+                            <th>Seats</th>
+                            <th>Total</th>
+                            <th>Payment</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookingsTableBody">
+                        <tr><td colspan="9" style="text-align: center;">Loading bookings...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="usersTab" class="tab-content" style="display: none;">
+            <div class="table-container">
+                <table id="usersTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Bookings</th>
+                            <th>Total Spent</th>
+                            <th>Joined</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody">
+                        <tr><td colspan="8" style="text-align: center;">Loading users...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <p>© 2025 Eventify Admin Dashboard — Manage your events with ease</p>
+        </footer>
+    </div>
+
+    <!-- Event Modal -->
+    <div class="modal" id="eventModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="eventModalTitle">Add New Event</h2>
+                <span class="close-modal" onclick="closeEventModal()">&times;</span>
+            </div>
+            <form id="eventForm" onsubmit="saveEvent(event)">
+                <input type="hidden" id="eventId" value="">
+                <div class="form-group">
+                    <label>Event Title *</label>
+                    <input type="text" id="eventTitle" required placeholder="Enter event title">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Category *</label>
+                        <select id="eventCategory" required>
+                            <option value="">Select Category</option>
+                            <option value="music">Music</option>
+                            <option value="workshop">Workshop</option>
+                            <option value="food">Food & Drink</option>
+                            <option value="business">Business</option>
+                            <option value="sports">Sports</option>
+                            <option value="arts">Arts & Theatre</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Price (₱) *</label>
+                        <input type="number" id="eventPrice" required placeholder="0">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Date *</label>
+                        <input type="date" id="eventDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Time *</label>
+                        <input type="time" id="eventTime" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Venue *</label>
+                    <input type="text" id="eventVenue" required placeholder="Enter venue name">
+                </div>
+                <div class="form-group">
+                    <label>Location *</label>
+                    <input type="text" id="eventLocation" required placeholder="City, Province">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Total Capacity *</label>
+                        <input type="number" id="eventCapacity" required placeholder="Number of seats">
+                    </div>
+                    <div class="form-group">
+                        <label>Available Seats *</label>
+                        <input type="number" id="eventAvailableSeats" required placeholder="Available seats">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="eventDescription" rows="3" placeholder="Describe the event..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Organizer</label>
+                    <input type="text" id="eventOrganizer" placeholder="Organizer name">
+                </div>
+                <div class="form-group">
+                    <label>Contact Email</label>
+                    <input type="email" id="eventContact" placeholder="contact@example.com">
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="eventFeatured"> Featured Event
+                    </label>
+                </div>
+                <button type="submit" class="save-btn"><i class="fas fa-save"></i> Save Event</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Booking Details Modal -->
+    <div class="modal" id="bookingModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Booking Details</h2>
+                <span class="close-modal" onclick="closeBookingModal()">&times;</span>
+            </div>
+            <div id="bookingDetails"></div>
+        </div>
+    </div>
+
+    <!-- User Details Modal -->
+    <div class="modal" id="userModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>User Details</h2>
+                <span class="close-modal" onclick="closeUserModal()">&times;</span>
+            </div>
+            <div id="userDetails"></div>
+        </div>
+    </div>
+
+    <script>
+        // Supabase Configuration
+        const SUPABASE_URL = 'https://vqyetsvlouiyryfpvgvu.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZxeWV0c3Zsb3VpeXJ5ZnB2Z3Z1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5MjEwMjUsImV4cCI6MjA5MDQ5NzAyNX0.FhsFbMjD-KaYWQXMXeXfGnfKOrhjIFBUqK_ZPw_FAEg';
+        let supabaseClient = null;
+        
+        let eventsData = [];
+        let bookingsData = [];
+        let usersData = [];
+
+        // Initialize Supabase
+        function initSupabase() {
+            if (typeof window.supabase !== 'undefined') {
+                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            }
+        }
+
+        function checkAdminAccess() {
+            const isAdmin = localStorage.getItem('isAdmin') === 'true';
+            const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+            
+            if (!isLoggedIn || !isAdmin) {
+                window.location.href = 'login_signup.html';
+                return false;
+            }
+            return true;
+        }
+
+        async function logout() {
+            if (supabaseClient) {
+                await supabaseClient.auth.signOut();
+            }
+            localStorage.clear();
+            window.location.href = 'homepage.html';
+        }
+
+        async function refreshAllData() {
+            await loadData();
+            const activeTab = document.querySelector('.admin-tab.active');
+            if (activeTab) {
+                const tabText = activeTab.textContent;
+                if (tabText.includes('Events')) await displayEvents();
+                else if (tabText.includes('Bookings')) await displayBookings();
+                else if (tabText.includes('Users')) await displayUsers();
+            }
+            updateStats();
+        }
+
+        async function loadData() {
+            if (!supabaseClient) return;
+            
+            // Load events from Supabase
+            const { data: events, error: eventsError } = await supabaseClient
+                .from('events')
+                .select('*')
+                .order('id', { ascending: true });
+            
+            if (!eventsError && events) {
+                eventsData = events;
+            }
+            
+            // Load bookings from Supabase
+            const { data: bookings, error: bookingsError } = await supabaseClient
+                .from('bookings')
+                .select('*')
+                .order('booking_date', { ascending: false });
+            
+            if (!bookingsError && bookings) {
+                bookingsData = bookings;
+            }
+            
+            // Load user profiles from Supabase
+            const { data: profiles, error: profilesError } = await supabaseClient
+                .from('user_profiles')
+                .select('*')
+                .order('joined', { ascending: false });
+            
+            if (!profilesError && profiles) {
+                usersData = profiles;
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('totalEvents').textContent = eventsData.length;
+            document.getElementById('totalBookings').textContent = bookingsData.length;
+            document.getElementById('totalUsers').textContent = usersData.length;
+            const totalRevenue = bookingsData.reduce((sum, b) => sum + (b.total || 0), 0);
+            document.getElementById('totalRevenue').textContent = '₱' + totalRevenue.toLocaleString();
+        }
+
+        async function displayEvents() {
+            const tbody = document.getElementById('eventsTableBody');
+            if (eventsData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align: center;">No events found</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = eventsData.map(event => `
+                <tr>
+                    <td>${event.id}</td>
+                    <td><strong>${escapeHtml(event.title)}</strong></td>
+                    <td>${event.category}</td>
+                    <td>${new Date(event.date).toLocaleDateString()}</td>
+                    <td>${escapeHtml(event.venue)}</td>
+                    <td>₱${event.price.toLocaleString()}</td>
+                    <td>${event.available_seats} / ${event.total_capacity}</td>
+                    <td class="action-buttons">
+                        <button class="edit-btn" onclick="editEvent(${event.id})"><i class="fas fa-edit"></i> Edit</button>
+                        <button class="delete-btn" onclick="deleteEvent(${event.id})"><i class="fas fa-trash"></i> Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function displayBookings() {
+            const tbody = document.getElementById('bookingsTableBody');
+            if (bookingsData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" style="text-align: center;">No bookings found</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = bookingsData.map(booking => {
+                return `
+                    <tr>
+                        <td>${booking.id.substring(0, 12)}...</td>
+                        <td><strong>${escapeHtml(booking.user_name)}</strong></td>
+                        <td>${escapeHtml(booking.user_email)}</td>
+                        <td>${escapeHtml(booking.event_title)}</td>
+                        <td>${booking.seats ? booking.seats.join(', ') : '-'}</td>
+                        <td>₱${(booking.total || 0).toLocaleString()}</td>
+                        <td>${booking.payment_method}</td>
+                        <td><span class="status-badge status-${booking.status || 'confirmed'}">${(booking.status || 'confirmed').toUpperCase()}</span></td>
+                        <td class="action-buttons">
+                            <button class="view-btn" onclick="viewBooking('${booking.id}')"><i class="fas fa-eye"></i> View</button>
+                            <button class="delete-btn" onclick="deleteBooking('${booking.id}')"><i class="fas fa-trash"></i> Delete</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function displayUsers() {
+            const tbody = document.getElementById('usersTableBody');
+            
+            if (usersData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align: center;">No users found</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = usersData.map(user => {
+                const userBookings = bookingsData.filter(b => b.user_email === user.email);
+                const bookingsCount = userBookings.length;
+                const totalSpent = userBookings.reduce((sum, b) => sum + (b.total || 0), 0);
+                
+                return `
+                    <tr>
+                        <td>${user.id?.substring(0, 8) || '-'}</td>
+                        <td><strong>${escapeHtml(user.name)}</strong></td>
+                        <td>${escapeHtml(user.email)}</td>
+                        <td>${user.phone || '-'}</td>
+                        <td><span class="status-badge" style="background: #e3f2fd; color: #1565c0;">${bookingsCount}</span></td>
+                        <td><span style="font-weight: 600; color: #3b2b7c;">₱${totalSpent.toLocaleString()}</span></td>
+                        <td>${user.joined ? new Date(user.joined).toLocaleDateString() : '-'}</td>
+                        <td class="action-buttons">
+                            <button class="view-btn" onclick="viewUser('${user.email}')"><i class="fas fa-eye"></i> View</button>
+                            <button class="delete-btn" onclick="deleteUser('${user.email}')"><i class="fas fa-trash"></i> Delete</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+            const tabs = document.querySelectorAll('.admin-tab');
+            if (tab === 'events') tabs[0].classList.add('active');
+            else if (tab === 'bookings') tabs[1].classList.add('active');
+            else if (tab === 'users') tabs[2].classList.add('active');
+            
+            document.getElementById('eventsTab').style.display = tab === 'events' ? 'block' : 'none';
+            document.getElementById('bookingsTab').style.display = tab === 'bookings' ? 'block' : 'none';
+            document.getElementById('usersTab').style.display = tab === 'users' ? 'block' : 'none';
+            
+            if (tab === 'events') displayEvents();
+            else if (tab === 'bookings') displayBookings();
+            else if (tab === 'users') displayUsers();
+        }
+
+        function openEventModal(eventId = null) {
+            document.getElementById('eventModalTitle').textContent = eventId ? 'Edit Event' : 'Add New Event';
+            document.getElementById('eventForm').reset();
+            document.getElementById('eventId').value = '';
+            
+            if (eventId) {
+                const event = eventsData.find(e => e.id === eventId);
+                if (event) {
+                    document.getElementById('eventId').value = event.id;
+                    document.getElementById('eventTitle').value = event.title;
+                    document.getElementById('eventCategory').value = event.category;
+                    document.getElementById('eventPrice').value = event.price;
+                    document.getElementById('eventDate').value = event.date;
+                    document.getElementById('eventTime').value = event.time;
+                    document.getElementById('eventVenue').value = event.venue;
+                    document.getElementById('eventLocation').value = event.location;
+                    document.getElementById('eventCapacity').value = event.total_capacity;
+                    document.getElementById('eventAvailableSeats').value = event.available_seats;
+                    document.getElementById('eventDescription').value = event.description || '';
+                    document.getElementById('eventOrganizer').value = event.organizer || '';
+                    document.getElementById('eventContact').value = event.contact || '';
+                    document.getElementById('eventFeatured').checked = event.featured || false;
+                }
+            }
+            
+            document.getElementById('eventModal').classList.add('active');
+        }
+
+        function closeEventModal() {
+            document.getElementById('eventModal').classList.remove('active');
+        }
+
+        async function saveEvent(e) {
+            e.preventDefault();
+            
+            const eventData = {
+                title: document.getElementById('eventTitle').value,
+                category: document.getElementById('eventCategory').value,
+                price: parseInt(document.getElementById('eventPrice').value),
+                date: document.getElementById('eventDate').value,
+                time: document.getElementById('eventTime').value,
+                venue: document.getElementById('eventVenue').value,
+                location: document.getElementById('eventLocation').value,
+                total_capacity: parseInt(document.getElementById('eventCapacity').value),
+                available_seats: parseInt(document.getElementById('eventAvailableSeats').value),
+                description: document.getElementById('eventDescription').value,
+                organizer: document.getElementById('eventOrganizer').value,
+                contact: document.getElementById('eventContact').value,
+                featured: document.getElementById('eventFeatured').checked
+            };
+            
+            const eventId = document.getElementById('eventId').value;
+            
+            if (eventId) {
+                // Update existing event
+                const { error } = await supabaseClient
+                    .from('events')
+                    .update(eventData)
+                    .eq('id', parseInt(eventId));
+                
+                if (error) {
+                    alert('Error updating event: ' + error.message);
+                    return;
+                }
+                alert('Event updated successfully!');
+            } else {
+                // Add new event
+                const { error } = await supabaseClient
+                    .from('events')
+                    .insert([eventData]);
+                
+                if (error) {
+                    alert('Error adding event: ' + error.message);
+                    return;
+                }
+                alert('Event added successfully!');
+            }
+            
+            await loadData();
+            await displayEvents();
+            updateStats();
+            closeEventModal();
+        }
+
+        function editEvent(id) {
+            openEventModal(id);
+        }
+
+        async function deleteEvent(id) {
+            if (confirm('Are you sure you want to delete this event? This will also remove associated bookings.')) {
+                const { error } = await supabaseClient
+                    .from('events')
+                    .delete()
+                    .eq('id', id);
+                
+                if (error) {
+                    alert('Error deleting event: ' + error.message);
+                    return;
+                }
+                
+                await loadData();
+                await displayEvents();
+                updateStats();
+                alert('Event deleted successfully!');
+            }
+        }
+
+        function viewBooking(id) {
+            const booking = bookingsData.find(b => b.id === id);
+            if (!booking) return;
+            
+            const details = document.getElementById('bookingDetails');
+            details.innerHTML = `
+                <div style="margin-bottom: 20px;">
+                    <div class="booking-detail-row" style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #ede7f5;">
+                        <strong>Transaction ID:</strong> <span>${booking.id}</span>
+                    </div>
+                    <div class="booking-detail-row" style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #ede7f5;">
+                        <strong>User:</strong> <span>${escapeHtml(booking.user_name)} (${escapeHtml(booking.user_email)})</span>
+                    </div>
+                    <div class="booking-detail-row" style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #ede7f5;">
+                        <strong>Event:</strong> <span>${escapeHtml(booking.event_title)}</span>
+                    </div>
+                    <div class="booking-detail-row" style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #ede7f5;">
+                        <strong>Event Date:</strong> <span>${new Date(booking.event_date).toLocaleDateString()}</span>
+                    </div>
+                    <div class="booking-detail-row" style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #ede7f5;">
+                        <strong>Venue:</strong> <span>${escapeHtml(booking.venue)}</span>
+                    </div>
+                    <div class="booking-detail-row" style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #ede7f5;">
+                        <strong>Seats:</strong> <span>${booking.seats ? booking.seats.join(', ') : '-'}</span>
+                    </div>
+                    <div class="booking-detail-row" style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #ede7f5;">
+                        <strong>Quantity:</strong> <span>${booking.quantity} tickets</span>
+                    </div>
+                    <div class="booking-detail-row" style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #ede7f5;">
+                        <strong>Subtotal:</strong> <span>₱${(booking.subtotal || 0).toLocaleString()}</span>
+                    </div>
+                    <div class="booking-detail-row" style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #ede7f5;">
+                        <strong>Service Fee:</strong> <span>₱${(booking.service_fee || 0).toLocaleString()}</span>
+                    </div>
+                    <div class="booking-detail-row" style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #ede7f5;">
+                        <strong>Total:</strong> <span style="font-size: 20px; font-weight: 700; color: #3b2b7c;">₱${(booking.total || 0).toLocaleString()}</span>
+                    </div>
+                    <div class="booking-detail-row" style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #ede7f5;">
+                        <strong>Payment Method:</strong> <span>${booking.payment_method}</span>
+                    </div>
+                    <div class="booking-detail-row" style="display: flex; justify-content: space-between; padding: 10px 0;">
+                        <strong>Booking Date:</strong> <span>${new Date(booking.booking_date).toLocaleString()}</span>
+                    </div>
+                </div>
+                <button class="delete-btn" style="width: 100%; padding: 12px;" onclick="deleteBooking('${booking.id}'); closeBookingModal();">
+                    <i class="fas fa-trash"></i> Cancel Booking
+                </button>
+            `;
+            
+            document.getElementById('bookingModal').classList.add('active');
+        }
+
+        async function deleteBooking(id) {
+            if (confirm('Are you sure you want to delete/cancel this booking?')) {
+                const { error } = await supabaseClient
+                    .from('bookings')
+                    .delete()
+                    .eq('id', id);
+                
+                if (error) {
+                    alert('Error deleting booking: ' + error.message);
+                    return;
+                }
+                
+                await loadData();
+                await displayBookings();
+                await displayUsers();
+                updateStats();
+                alert('Booking cancelled successfully!');
+            }
+        }
+
+        function closeBookingModal() {
+            document.getElementById('bookingModal').classList.remove('active');
+        }
+
+        function viewUser(email) {
+            const user = usersData.find(u => u.email === email);
+            if (!user) return;
+            
+            const userBookings = bookingsData.filter(b => b.user_email === email);
+            const totalSpent = userBookings.reduce((sum, b) => sum + (b.total || 0), 0);
+            
+            const details = document.getElementById('userDetails');
+            details.innerHTML = `
+                <div style="margin-bottom: 20px;">
+                    <div class="booking-detail-row" style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #ede7f5;">
+                        <strong>Name:</strong> <span>${escapeHtml(user.name)}</span>
+                    </div>
+                    <div class="booking-detail-row" style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #ede7f5;">
+                        <strong>Email:</strong> <span>${escapeHtml(user.email)}</span>
+                    </div>
+                    <div class="booking-detail-row" style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #ede7f5;">
+                        <strong>Phone:</strong> <span>${user.phone || 'Not provided'}</span>
+                    </div>
+                    <div class="booking-detail-row" style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #ede7f5;">
+                        <strong>Total Bookings:</strong> <span style="font-size: 18px; font-weight: 700; color: #1565c0;">${userBookings.length}</span>
+                    </div>
+                    <div class="booking-detail-row" style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #ede7f5;">
+                        <strong>Total Spent:</strong> <span style="font-size: 20px; font-weight: 700; color: #3b2b7c;">₱${totalSpent.toLocaleString()}</span>
+                    </div>
+                    <div class="booking-detail-row" style="display: flex; justify-content: space-between; padding: 10px 0;">
+                        <strong>Member Since:</strong> <span>${user.joined ? new Date(user.joined).toLocaleDateString() : '-'}</span>
+                    </div>
+                </div>
+                <h4 style="margin: 20px 0 10px;">Booking History:</h4>
+                ${userBookings.length > 0 ? userBookings.map(b => `
+                    <div style="padding: 10px; border: 1px solid #ede7f5; border-radius: 10px; margin-bottom: 10px;">
+                        <p><strong>Event:</strong> ${escapeHtml(b.event_title)}</p>
+                        <p><strong>Date:</strong> ${new Date(b.event_date).toLocaleDateString()}</p>
+                        <p><strong>Seats:</strong> ${b.seats ? b.seats.join(', ') : '-'}</p>
+                        <p><strong>Total:</strong> ₱${(b.total || 0).toLocaleString()}</p>
+                        <p><strong>Status:</strong> <span class="status-badge status-${b.status || 'confirmed'}">${(b.status || 'confirmed').toUpperCase()}</span></p>
+                    </div>
+                `).join('') : '<p>No bookings found for this user.</p>'}
+            `;
+            
+            document.getElementById('userModal').classList.add('active');
+        }
+
+        async function deleteUser(email) {
+            const user = usersData.find(u => u.email === email);
+            if (!user) return;
+            
+            if (confirm(`Are you sure you want to delete user "${user.name}" (${user.email}) and ALL their bookings?`)) {
+                // Delete user's bookings
+                const { error: bookingsError } = await supabaseClient
+                    .from('bookings')
+                    .delete()
+                    .eq('user_email', email);
+                
+                if (bookingsError) {
+                    alert('Error deleting user bookings: ' + bookingsError.message);
+                    return;
+                }
+                
+                // Delete user profile
+                const { error: userError } = await supabaseClient
+                    .from('user_profiles')
+                    .delete()
+                    .eq('email', email);
+                
+                if (userError) {
+                    alert('Error deleting user: ' + userError.message);
+                    return;
+                }
+                
+                await loadData();
+                await displayUsers();
+                await displayBookings();
+                updateStats();
+                alert(`User "${user.name}" has been deleted along with all their bookings.`);
+            }
+        }
+
+        function closeUserModal() {
+            document.getElementById('userModal').classList.remove('active');
+        }
+        
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        async function init() {
+            if (!checkAdminAccess()) return;
+            initSupabase();
+            await loadData();
+            await displayEvents();
+            updateStats();
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
